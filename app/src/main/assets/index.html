@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Prompt Tutorial Video Maker</title>
+<meta name="claude:search" content="A phone-friendly tool that builds a vertical 9:16 AI photo-edit tutorial video for TikTok and Instagram. Upload the result photo, the original photos, a screen recording and the prompt text, then preview and export a video with a hook, prompt card, framed tutorial, before/after reveal and an outro. Like a short-form reel template or CapCut-style tutorial maker, with a Bengali interface.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&family=Poppins:ital,wght@0,400;0,500;0,700;0,800;1,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a1324;--panel:#111d35;--line:#22345a;--ink:#eef3ff;--mute:#9fb0d4;--acc:#ffd23f;--blue:#1e8fe0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Siliguri","Poppins",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Poppins,"Hind Siliguri",sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px 16px 6px;max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:26px;font-weight:800}
+header h1 b{color:var(--acc)}
+header p{margin:0;color:var(--mute);font-size:15px;flex-basis:100%}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,400px) minmax(0,1fr)}.stage{position:sticky;top:12px;align-self:start}}
+.stage{display:grid;gap:12px;justify-items:center}
+.screen{width:min(100%,360px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 4px #1b2a4a,0 20px 50px #0008}
+canvas{width:100%;height:100%;display:block}
+.bar{width:min(100%,360px);display:grid;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-height:48px;border-radius:14px;border:0;padding:0 18px;font-weight:700;cursor:pointer;flex:1}
+.btn.play{background:#22345a}
+.btn.rec{background:var(--acc);color:#1a1300}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn:disabled{opacity:.5;cursor:default}
+#scrub{width:100%;accent-color:var(--acc);height:28px}
+.meta{display:flex;justify-content:space-between;color:var(--mute);font-size:14px}
+#status{font-size:14px;color:var(--acc);min-height:21px;text-align:center}
+.out{width:min(100%,360px);background:var(--panel);border-radius:16px;padding:12px;display:none;gap:10px}
+.out.on{display:grid}
+.out video{width:100%;border-radius:10px;background:#000;max-height:420px}
+</style>
+<header>
+  <h1>Prompt Tutorial <b>Video Maker</b></h1>
+  <p>ছবি, প্রম্পট আর স্ক্রিন রেকর্ডিং দাও, তাহলে টিকটক/রিলসের জন্য ৯:১৬ টিউটোরিয়াল ভিডিও তৈরি হয়ে যাবে।</p>
+</header>
+<main>
+<section class="stage">
+  <div class="screen"><canvas id="cv" width="720" height="1280"></canvas></div>
+  <div class="bar">
+    <input id="scrub" type="range" min="0" max="10" step="0.01" value="1.2" aria-label="টাইমলাইন">
+    <div class="meta"><span id="tnow">0.0s</span><span id="scene">হুক</span><span id="ttot">0s</span></div>
+    <div class="row">
+      <button class="btn play" id="bPlay">▶ প্রিভিউ</button>
+      <button class="btn rec" id="bRec">⬇ ভিডিও বানাও</button>
+    </div>
+    <div id="status" role="status"></div>
+  </div>
+  <div class="out" id="out">
+    <div style="font-weight:700;text-align:center">✅ তোমার ফাইনাল ভিডিও</div>
+    <video id="outv" controls playsinline controlslist="nodownload"></video>
+    <div class="row"><button class="btn rec" id="bSave">💾 ভিডিও ফোনে সেভ করো</button></div>
+    <div id="saveMsg" role="status" style="font-size:15px;color:var(--acc);text-align:center"></div>
+    <small style="color:var(--mute)" id="outInfo"></small>
+  </div>
+</section>
+
+<style>
+.form{display:grid;gap:14px}
+fieldset{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:14px 16px 16px;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+legend{font-family:Poppins,"Hind Siliguri";font-weight:700;padding:0 6px;font-size:17px}
+legend span{color:var(--acc)}
+label{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+label.full{grid-column:1/-1}
+input[type=text],input[type=number],select,textarea{background:#0b1528;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;min-height:46px;width:100%}
+textarea{min-height:120px;resize:vertical}
+.file{position:relative;border:2px dashed var(--line);border-radius:14px;min-height:96px;display:grid;place-items:center;text-align:center;padding:10px;color:var(--mute);cursor:pointer;overflow:hidden;background:#0b1528}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.file img,.file video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;pointer-events:none}
+.file span{position:relative;font-weight:600;color:var(--ink);text-shadow:0 1px 4px #000}
+.file.has{border-style:solid;border-color:var(--acc)}
+.file .x{position:absolute;top:6px;right:6px;z-index:2;width:32px;height:32px;border-radius:50%;border:0;background:#000a;color:#fff;cursor:pointer;display:none}
+.file.has .x{display:block}
+.themes{display:flex;gap:10px;flex-wrap:wrap}
+.themes button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.themes button[aria-pressed=true]{border-color:#fff}
+.hint{font-size:13px;color:var(--mute);grid-column:1/-1;margin:0}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+</style>
+<section class="form">
+  <fieldset>
+    <legend><span>১.</span> ৩টা ফাইনাল আউটপুট (ভিডিওর শুরুতে)</legend>
+    <label>আউটপুট ১ *
+      <div class="file" data-k="r1"><input type="file" accept="image/*"><span>+ আউটপুট ১</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+    <label>আউটপুট ২
+      <div class="file" data-k="r2"><input type="file" accept="image/*"><span>+ আউটপুট ২</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+    <label>আউটপুট ৩
+      <div class="file" data-k="r3"><input type="file" accept="image/*"><span>+ আউটপুট ৩</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+    <label>দেখানোর স্টাইল<select id="resultStyle"><option value="bordered" selected>বড় বর্ডার ফ্রেম + ব্লার জুম</option><option value="full">পুরো স্ক্রিন (বর্ডার ছাড়া)</option><option value="frame">ছোট ফ্রেম, স্লাইড করে</option></select></label>
+    <label>উপরের ট্যাগ (ফ্রেম স্টাইলে)<input type="text" id="resultBadge" value="Result ✨"></label>
+    <label>প্রতিটা ছবি কত সেকেন্ড<input type="number" id="perDur" min="0.5" max="6" step="0.1" value="1.6"></label>
+    <label class="chk"><input type="checkbox" id="collage"> শেষে ৩টা একসাথে কোলাজ (ঐচ্ছিক)</label>
+    <p class="hint">১, ২, ৩ করে প্রতিটা আউটপুট একটার পর একটা আসবে। পুরো স্ক্রিন বা ফ্রেম, যেকোনো স্টাইল বেছে নিতে পারো।</p>
+  </fieldset>
+
+  <fieldset>
+    <legend><span>২.</span> ওয়াও রিঅ্যাকশন মিম</legend>
+    <label class="full">রিঅ্যাকশন ক্লিপ বা ছবি
+      <div class="file" data-k="meme"><input type="file" accept="video/*,image/*"><span>+ মিম ভিডিও / ছবি</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+    <label>উপরের লেখা<input type="text" id="memeText" value="WOW 😱"></label>
+    <label>সর্বোচ্চ সময় (সেকেন্ড, ০ = বাদ)<input type="number" id="memeDur" min="0" max="8" step="0.5" value="2.5"></label>
+    <label class="chk"><input type="checkbox" id="memeSound" checked> মিমের সাউন্ড ভিডিওতে রাখো</label>
+    <p class="hint">মিম না দিলে একটা অ্যানিমেটেড 😱 রিঅ্যাকশন দেখাবে। সিনেমা বা নাটকের ক্লিপে কপিরাইট সমস্যা হতে পারে, তাই নিজের রিঅ্যাকশন ভিডিও বা ফ্রি মিম ক্লিপ ব্যবহার করা নিরাপদ।</p>
+  </fieldset>
+
+  <fieldset>
+    <legend><span>৩.</span> স্ক্রিন রেকর্ডিং</legend>
+    <label class="full">ChatGPT-তে বানানোর রেকর্ডিং
+      <div class="file" data-k="video"><input type="file" accept="video/*"><span>+ স্ক্রিন রেকর্ডিং ভিডিও</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+    <label>স্পিড
+      <select id="speed"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select></label>
+    <label>শুরু (সেকেন্ড)<input type="number" id="trimStart" min="0" step="0.5" value="0"></label>
+    <label>শেষ (সেকেন্ড, খালি = পুরোটা)<input type="number" id="trimEnd" min="0" step="0.5" placeholder="পুরোটা"></label>
+    <p class="hint" id="vinfo">রেকর্ডিং দিলে মাঝের "Tutorial" অংশ তৈরি হবে। ভিডিওর অপ্রয়োজনীয় শুরু/শেষ কেটে দিতে পারো।</p>
+  </fieldset>
+
+  <fieldset>
+    <legend><span>৫.</span> লেখা</legend>
+    <label>হুক টাইটেল<input type="text" id="title" value="Mirror Selfie Edit"></label>
+    <label>হুক সাবটাইটেল<input type="text" id="subtitle" value="ChatGPT Prompt 🔥"></label>
+    <label>কোলাজের উপরের লেখা<input type="text" id="collageText" value="১টা প্রম্পট, ৩টা লুক 😍"></label>
+    <label>কোলাজের নিচের লেখা<input type="text" id="nextText" value="কিভাবে বানাবে দেখো 👇"></label>
+    <label>প্রম্পটের নাম<input type="text" id="promptTitle" value="📸 Mirror Photo Editing Prompt"></label>
+    <label>ট্যাগ লেখা<input type="text" id="badge" value="Tutorial"></label>
+    <label class="full">প্রম্পট (প্রথম কয়েক লাইন ভিডিওতে দেখাবে)
+      <textarea id="promptText">Transform the uploaded reference images into an ultra-realistic, professional mirror selfie photograph. Keep the face 100% identical. The subject holds a phone in front of an arch-shaped mirror with soft blue LED glow, green vines on the frame, natural window light.</textarea></label>
+  </fieldset>
+
+  <fieldset>
+    <legend><span>৪.</span> শেষ অংশ: টেলিগ্রাম, বায়োতে লিংক</legend>
+    <label>ইউজারনেম<input type="text" id="username" value="@rahul_aieditor"></label>
+    <label>টেলিগ্রাম চ্যানেল<input type="text" id="channel" value="Tech With Rahul"></label>
+    <label>লিংক লেখা<input type="text" id="link" value="লিংক বায়োতে দেওয়া আছে 🔗"></label>
+    <label>উপরের লেখা<input type="text" id="cta" value="ফুল প্রম্পট টেলিগ্রাম চ্যানেলে 👇"></label>
+    <label>নিচের লেখা<input type="text" id="followText" value="এরকম আরো ভিডিওর জন্য ফলো করো ❤️"></label>
+    <label>প্রোফাইল স্ক্রিনশট (ঐচ্ছিক)
+      <div class="file" data-k="profile"><input type="file" accept="image/*"><span>+ প্রোফাইল স্ক্রিনশট</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+  </fieldset>
+
+  <fieldset>
+    <legend><span>৬.</span> স্টাইল ও সময়</legend>
+    <div class="full"><div style="color:var(--mute);font-size:14px;margin-bottom:6px">ব্যাকগ্রাউন্ড রঙ</div><div class="themes" id="themes"></div></div>
+    <label>আউট্রো (সেকেন্ড)<input type="number" id="outroDur" min="0" max="15" step="0.5" value="4"></label>
+    <label>কোয়ালিটি<select id="quality"><option value="1">720p (দ্রুত)</option><option value="1.5">1080p</option></select></label>
+    <label class="chk"><input type="checkbox" id="showWm" checked> কোণায় ইউজারনেম</label>
+    <details class="full"><summary style="cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center">ঐচ্ছিক অংশ (চাইলে যোগ করো)</summary>
+      <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));padding-top:8px">
+        <label>প্রম্পট কার্ড, রেকর্ডিংয়ের আগে (সেকেন্ড, ০ = বাদ)<input type="number" id="inputsDur" min="0" max="15" step="0.5" value="0"></label>
+        <label>আগে-পরে তুলনা, রেকর্ডিংয়ের পরে (সেকেন্ড, ০ = বাদ)<input type="number" id="revealDur" min="0" max="15" step="0.5" value="0"></label>
+        <label>আসল ছবি (প্রম্পট কার্ড ও আগে-পরের জন্য)
+          <div class="file" data-k="orig1"><input type="file" accept="image/*"><span>+ আসল ছবি</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+        <label>রেফারেন্স ছবি
+          <div class="file" data-k="orig2"><input type="file" accept="image/*"><span>+ রেফারেন্স</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
+      </div></details>
+    <p class="hint">ভিডিও বানানোর সময় এই পেজ খোলা রাখো, অন্য অ্যাপে যেও না। মিমের সাউন্ড ছাড়া ভিডিওতে আর কোনো সাউন্ড থাকে না। আপলোডের সময় টিকটক বা ইনস্টাগ্রাম থেকে ট্রেন্ডিং মিউজিক যোগ করো।</p>
+  </fieldset>
+</section>
+</main>
+
+<script>
+{
+const W=720,H=1280;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const S={meme:null,mdur:0,r1:null,r2:null,r3:null,orig1:null,orig2:null,profile:null,video:null,vdur:0};
+const THEMES={
+  blue:{c1:'#1f9bf0',c2:'#03214d',acc:'#ffd23f',card:'rgba(18,24,130,0.94)'},
+  purple:{c1:'#9b4dff',c2:'#1d0745',acc:'#ffd23f',card:'rgba(48,14,120,0.94)'},
+  red:{c1:'#ef3b45',c2:'#3a0508',acc:'#ffe14d',card:'rgba(96,10,22,0.94)'},
+  green:{c1:'#14c487',c2:'#032e1e',acc:'#ffe14d',card:'rgba(6,74,52,0.94)'},
+  dark:{c1:'#384055',c2:'#06070b',acc:'#00e5ff',card:'rgba(22,24,34,0.95)'}
+};
+let theme='blue';
+const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
+const KEY='rahul-tut-maker-v4';
+const val=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value};
+const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
+
+/* ---------- persistence ---------- */
+try{const fresh=!localStorage.getItem(KEY);const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('rahul-tut-maker-v3')||'null');if(s&&fresh)delete s.resultStyle;if(s){FIELDS.forEach(f=>{if(s[f]!==undefined){const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]}});if(s.theme&&THEMES[s.theme])theme=s.theme}}catch(e){}
+function save(){try{const o={theme};FIELDS.forEach(f=>o[f]=val(f));localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+
+/* ---------- helpers ---------- */
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eOut=x=>1-Math.pow(1-clamp(x),3);
+const eInOut=x=>{x=clamp(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const eBack=x=>{x=clamp(x);const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+function rr(g,x,y,w,h,r){r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+const dims=m=>m?(m.videoWidth?[m.videoWidth,m.videoHeight]:[m.naturalWidth||m.width,m.naturalHeight||m.height]):[9,16];
+function placeholder(x,y,w,h,label){const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#2b3557');g.addColorStop(1,'#151b30');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.fillStyle='rgba(255,255,255,.55)';ctx.font='600 30px "Hind Siliguri",Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label||'ছবি দাও',x+w/2,y+h/2)}
+function cover(m,x,y,w,h,r,z=1,label){ctx.save();rr(ctx,x,y,w,h,r);ctx.clip();if(!m){placeholder(x,y,w,h,label)}else{const[iw,ih]=dims(m);const s=Math.max(w/iw,h/ih)*z,dw=iw*s,dh=ih*s;ctx.drawImage(m,x+(w-dw)/2,y+(h-dh)/2,dw,dh)}ctx.restore()}
+function fitBox(m,maxW,maxH){const[iw,ih]=dims(m);const s=Math.min(maxW/iw,maxH/ih);return[iw*s,ih*s]}
+function wrap(text,maxW){const out=[];String(text).split('\n').forEach(par=>{const words=par.split(' ');let line='';for(const w of words){const t=line?line+' '+w:w;if(ctx.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}out.push(line)});return out}
+function bigText(t,x,y,size,fill,maxW=640){ctx.font=`800 ${size}px Poppins,"Hind Siliguri"`;while(ctx.measureText(t).width>maxW&&size>24){size-=2;ctx.font=`800 ${size}px Poppins,"Hind Siliguri"`}ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=size*.2;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(t,x,y);ctx.fillStyle=fill;ctx.fillText(t,x,y)}
+
+/* ---------- background ---------- */
+let bg=null;
+function buildBg(){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');const th=THEMES[theme];
+  const r=g.createRadialGradient(W/2,H*.42,40,W/2,H*.42,H*.85);r.addColorStop(0,th.c1);r.addColorStop(1,th.c2);g.fillStyle=r;g.fillRect(0,0,W,H);
+  const s=96,ox=(W%s)/2-s/2;
+  for(let y=-s/2;y<H;y+=s)for(let x=ox;x<W;x+=s){const tg=g.createLinearGradient(x,y,x+s,y+s);tg.addColorStop(0,'rgba(255,255,255,.10)');tg.addColorStop(1,'rgba(0,0,0,.12)');g.fillStyle=tg;rr(g,x+5,y+5,s-10,s-10,12);g.fill()}
+  g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=8;for(let x=ox;x<=W;x+=s){g.beginPath();g.moveTo(x,0);g.lineTo(x,H);g.stroke()}for(let y=-s/2;y<=H;y+=s){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
+  const v=g.createRadialGradient(W/2,H/2,H*.28,W/2,H/2,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=v;g.fillRect(0,0,W,H);bg=c}
+function drawBg(t){ctx.drawImage(bg,0,0,W,H);const x=((t*260)%(W+900))-450;ctx.save();ctx.translate(x,0);ctx.rotate(-.35);const g=ctx.createLinearGradient(-120,0,120,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,'rgba(255,255,255,.07)');g.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=g;ctx.fillRect(-120,-400,240,H*2);ctx.restore()}
+function watermark(){if(!val('showWm'))return;ctx.font='600 24px Poppins';ctx.textAlign='right';ctx.textBaseline='alphabetic';ctx.fillStyle='rgba(255,255,255,.75)';ctx.shadowColor='rgba(0,0,0,.7)';ctx.shadowBlur=6;ctx.fillText(val('username'),W-24,H-28);ctx.shadowBlur=0}
+function badge(text,y,p){const th=THEMES[theme];const sc=eBack(p);if(sc<=0)return;ctx.save();ctx.translate(W/2,y);ctx.scale(sc,sc);ctx.font='italic 800 40px Poppins';const w=ctx.measureText(text).width+56;const g=ctx.createLinearGradient(-w/2,0,w/2,0);g.addColorStop(0,'#ff2d55');g.addColorStop(1,'#ff7a2d');ctx.fillStyle=g;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=16;rr(ctx,-w/2,-32,w,64,32);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(text,0,2);ctx.restore()}
+
+/* ---------- timeline ---------- */
+const NAMES={meme:'রিঅ্যাকশন',results:'৩টা আউটপুট',inputs:'প্রম্পট কার্ড',tut:'টিউটোরিয়াল',reveal:'রেজাল্ট',outro:'আউট্রো'};
+function trim(){const a=clamp(num('trimStart',0),0,Math.max(0,S.vdur-.5));let b=num('trimEnd',S.vdur);if(!b||b>S.vdur)b=S.vdur;if(b<=a+.3)b=Math.min(S.vdur,a+.5);return[a,b]}
+function timeline(){const segs=[];let t=0;const add=(id,d)=>{if(d>0){segs.push({id,start:t,dur:d});t+=d}};
+  add('results',resDur());add('meme',memeLen());add('inputs',num('inputsDur',0));
+  if(S.video&&S.vdur){const[a,b]=trim();add('tut',(b-a)/(+val('speed')||1))}
+  add('reveal',num('revealDur',0));add('outro',num('outroDur',4));
+  if(!segs.length)add('results',2);return{segs,total:t}}
+
+/* ---------- scenes ---------- */
+const isVid=m=>!!m&&m.tagName==='VIDEO';
+function framed(m,cx,cy,maxW,maxH,sc,rot,glow,label){const[w,h]=m?fitBox(m,maxW,maxH):[maxW,maxH];ctx.save();ctx.translate(cx,cy);ctx.rotate(rot||0);ctx.scale(sc,sc);
+  ctx.shadowColor=glow||'rgba(0,0,0,.6)';ctx.shadowBlur=46;ctx.fillStyle='#fff';rr(ctx,-w/2-7,-h/2-7,w+14,h+14,24);ctx.fill();ctx.shadowBlur=0;
+  if(!isVid(m)||m.readyState>=2)cover(m,-w/2,-h/2,w,h,18,1,label);else{ctx.fillStyle='#000';rr(ctx,-w/2,-h/2,w,h,18);ctx.fill()}ctx.restore();return[w,h]}
+function memeLen(){const d=num('memeDur',2.5);if(d<=0)return 0;return isVid(S.meme)?Math.min(d,S.mdur||d):d}
+function sMeme(p,t,seg){const th=THEMES[theme];const e=p*seg.dur;const sh=e<.35?(1-e/.35)*14:0;const jx=Math.sin(e*90)*sh,jy=Math.cos(e*77)*sh;
+  ctx.save();ctx.translate(jx,jy);
+  if(S.meme){drawBg(t);const ap=eBack(clamp(e/.4));framed(S.meme,W/2,700,600,940,.6+.4*ap,(1-ap)*.06,th.acc)}
+  else{drawBg(t);for(let i=0;i<3;i++){const rp=((e*1.4+i/3)%1);ctx.strokeStyle=`rgba(255,255,255,${.5*(1-rp)})`;ctx.lineWidth=10;ctx.beginPath();ctx.arc(W/2,H*.52,120+rp*420,0,7);ctx.stroke()}
+    const b=eBack(clamp(e/.4));ctx.save();ctx.translate(W/2,H*.52+Math.sin(e*7)*14);ctx.rotate(Math.sin(e*9)*.08);ctx.scale(b,b);ctx.font='300px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('😱',0,0);ctx.restore()}
+  const tp=eBack(clamp((e-.05)/.35));if(tp>0&&val('memeText')){ctx.save();ctx.translate(W/2,S.meme?118:190);ctx.scale(tp,tp);ctx.rotate(-.04);bigText(val('memeText'),0,0,S.meme?96:110,th.acc);ctx.restore()}
+  ctx.restore();if(e<.12){ctx.fillStyle=`rgba(255,255,255,${(1-e/.12)*.8})`;ctx.fillRect(0,0,W,H)}}
+function resList(){return [S.r1,S.r2,S.r3].filter(Boolean)}
+function resDur(){const n=Math.max(1,resList().length);return n*num('perDur',1.6)+(val('collage')&&n>1?2.2:0)}
+function sResults(p,t,seg){const th=THEMES[theme];const L=resList();const n=Math.max(1,L.length);const per=num('perDur',1.6);const e=p*seg.dur;
+  if(e<n*per){const i=Math.min(n-1,Math.floor(e/per));const lp=(e-i*per)/per;const m=L[i]||null;
+    if(val('resultStyle')!=='frame'&&val('resultStyle')!=='full'){drawBg(t);const bx=40,by=72,bw=640,bh=1136;const pop=.9+.1*eBack(clamp(lp*per/.35));
+      ctx.save();ctx.translate(W/2,by+bh/2);ctx.scale(pop,pop);ctx.translate(-W/2,-(by+bh/2));
+      ctx.shadowColor=th.c1;ctx.shadowBlur=50;ctx.fillStyle='#fff';rr(ctx,bx-8,by-8,bw+16,bh+16,30);ctx.fill();ctx.shadowBlur=0;
+      const z=1.22-.22*eOut(lp/.7);const bl=20*(1-lp/.28);if(bl>.5)ctx.filter=`blur(${bl.toFixed(1)}px)`;cover(m,bx,by,bw,bh,22,z,'আউটপুট ১ দাও');ctx.filter='none';
+      ctx.save();rr(ctx,bx,by,bw,bh,22);ctx.clip();const g=ctx.createLinearGradient(0,by+bh*.5,0,by+bh);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');ctx.fillStyle=g;ctx.fillRect(bx,by,bw,bh);
+      if(lp<.1){ctx.fillStyle=`rgba(255,255,255,${(1-lp/.1)*.85})`;ctx.fillRect(bx,by,bw,bh)}ctx.restore();
+      const tp=i===0?clamp((lp-.1)/.3):1;ctx.save();ctx.globalAlpha=clamp(tp*2);ctx.translate(W/2,by+bh-150);const sc=i===0?eBack(tp):1;ctx.scale(sc,sc);bigText(val('title'),0,0,70,'#fff',580);bigText(val('subtitle'),0,80,44,th.acc,580);ctx.restore();
+      if(n>1){const cp=eBack(clamp(lp/.25));ctx.save();ctx.translate(bx+bw-62,by+62);ctx.scale(cp,cp);ctx.fillStyle=th.acc;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#111';ctx.font='800 38px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${i+1}/${n}`,0,3);ctx.restore()}
+      ctx.restore();return}
+    if(val('resultStyle')!=='frame'){ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const z=1.22-.22*eOut(lp/.7);const bl=20*(1-lp/.28);
+      if(bl>.5)ctx.filter=`blur(${bl.toFixed(1)}px)`;cover(m,0,0,W,H,0,z,'আউটপুট ১ দাও');ctx.filter='none';
+      const g=ctx.createLinearGradient(0,H*.5,0,H);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.8)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      const tp=i===0?clamp((lp-.1)/.3):1;ctx.save();ctx.globalAlpha=clamp(tp*2);ctx.translate(W/2,H*.79);const sc=i===0?eBack(tp):1;ctx.scale(sc,sc);bigText(val('title'),0,0,76,'#fff');bigText(val('subtitle'),0,86,48,th.acc);ctx.restore();
+      if(n>1){const cp=eBack(clamp(lp/.25));ctx.save();ctx.translate(W-80,90);ctx.scale(cp,cp);ctx.fillStyle=th.acc;ctx.beginPath();ctx.arc(0,0,46,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font='800 40px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${i+1}/${n}`,0,3);ctx.restore()}
+      if(lp<.1){ctx.fillStyle=`rgba(255,255,255,${(1-lp/.1)*.85})`;ctx.fillRect(0,0,W,H)}
+      return}
+    drawBg(t);const ap=clamp(lp*per/.45);const sc=.55+.45*eBack(ap);const slide=(1-eOut(ap))*(i%2?-1:1)*260;
+    const[w,h]=framed(m,W/2+slide,150+440,560,880,sc,(1-eOut(ap))*(i%2?-.08:.08),th.c1,'আউটপুট ১ দাও');
+    if(n>1){const cp=eBack(clamp((lp*per-.2)/.35));if(cp>0){ctx.save();ctx.translate(W/2+w/2-10,590-h/2+10);ctx.scale(cp,cp);ctx.fillStyle=th.acc;ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(0,0,48,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#111';ctx.font='800 38px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${i+1}/${n}`,0,3);ctx.restore()}}
+    const tp=i===0?clamp((lp*per-.15)/.4):1;if(tp>0){ctx.save();ctx.globalAlpha=clamp(tp*2);ctx.translate(W/2,1118);const ts=i===0?eBack(tp):1;ctx.scale(ts,ts);bigText(val('title'),0,0,64,'#fff');bigText(val('subtitle'),0,74,42,th.acc);ctx.restore()}
+    badge(val('resultBadge')||'Result',78,i===0?clamp(lp*per/.4):1);
+    if(lp*per<.1){ctx.fillStyle=`rgba(255,255,255,${(1-lp*per/.1)*.7})`;ctx.fillRect(0,0,W,H)}
+    watermark();return}
+  const cd=seg.dur-n*per,ce=e-n*per;drawBg(t);
+  const tp=eBack(clamp(ce/.4));ctx.save();ctx.translate(W/2,190);ctx.scale(tp,tp);bigText(val('collageText'),0,0,62,'#fff');ctx.restore();
+  const cw=n===3?208:300,chh=cw*16/9,gap=22,x0=(W-(n*cw+(n-1)*gap))/2,cy=700;
+  L.forEach((m,i)=>{const a=eBack(clamp((ce-.1-i*.15)/.45));if(a<=0)return;const x=x0+i*(cw+gap);ctx.save();ctx.translate(x+cw/2,cy+(1-a)*500);ctx.rotate(((i-(n-1)/2)*4)*Math.PI/180);
+    ctx.shadowColor=th.c1;ctx.shadowBlur=36;ctx.fillStyle='#fff';rr(ctx,-cw/2-6,-chh/2-6,cw+12,chh+12,22);ctx.fill();ctx.shadowBlur=0;cover(m,-cw/2,-chh/2,cw,chh,16);
+    ctx.fillStyle=th.acc;ctx.beginPath();ctx.arc(0,chh/2+4,28,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font='800 30px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(i+1,0,chh/2+6);ctx.restore()});
+  const bp=clamp((ce-.9)/.3);if(bp>0){ctx.globalAlpha=bp;bigText(val('nextText'),W/2,1150,46,th.acc);ctx.globalAlpha=1}
+  watermark()}
+
+function sInputs(p,t,seg){const th=THEMES[theme];drawBg(t);
+  ctx.save();ctx.translate(W/2,330);ctx.rotate(t*.15);ctx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<40;i++){const a=i/40*Math.PI*2;ctx.beginPath();ctx.moveTo(Math.cos(a-.02)*90,Math.sin(a-.02)*90);ctx.lineTo(Math.cos(a)*1100,Math.sin(a)*1100);ctx.lineTo(Math.cos(a+.02)*90,Math.sin(a+.02)*90);ctx.fill()}ctx.restore();
+  const sl=eOut(p/.22);
+  const card=(m,x,y,w,h,label)=>{ctx.save();ctx.shadowColor=th.c1;ctx.shadowBlur=36;ctx.fillStyle='#fff';rr(ctx,x-6,y-6,w+12,h+12,30);ctx.fill();ctx.restore();cover(m,x,y,w,h,24,1,label)};
+  if(S.orig2){card(S.orig1,40-(1-sl)*420,100,300,410,'আসল ছবি');card(S.orig2,380+(1-sl)*420,100,300,410,'রেফারেন্স');
+    const ps=eBack(clamp((p-.15)/.15));if(ps>0){ctx.save();ctx.translate(W/2,305);ctx.scale(ps,ps);ctx.fillStyle=th.acc;ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font='800 50px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('+',0,3);ctx.restore()}}
+  else card(S.orig1,170-(1-sl)*600,90,380,440,'আসল ছবি দাও');
+  // prompt card
+  const cy=575+(1-eOut((p-.08)/.25))*800,cx=46,cw=W-92;
+  ctx.font='400 31px Poppins,"Hind Siliguri"';const lines=wrap(val('promptText'),cw-64).slice(0,6);
+  ctx.font='700 40px Poppins,"Hind Siliguri"';const tl=wrap(val('promptTitle'),cw-64).slice(0,2);
+  const ch=110+tl.length*52+lines.length*46+80;
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=30;ctx.fillStyle=th.card;rr(ctx,cx,cy,cw,ch,34);ctx.fill();ctx.restore();
+  ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;rr(ctx,cx,cy,cw,ch,34);ctx.stroke();
+  ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillStyle='#c9d3ff';ctx.font='500 30px Poppins';ctx.fillText('@Create image',cx+32,cy+60);
+  let y=cy+118;ctx.fillStyle='#fff';ctx.font='700 40px Poppins,"Hind Siliguri"';tl.forEach(l=>{ctx.fillText(l,cx+32,y);y+=52});y+=8;
+  const total=lines.join('').length;let show=Math.floor(total*clamp((p-.3)/.45));ctx.font='400 31px Poppins,"Hind Siliguri"';ctx.fillStyle='#e8ecff';
+  for(const l of lines){if(show<=0)break;ctx.fillText(l.slice(0,show),cx+32,y);show-=l.length;y+=46}
+  ctx.globalAlpha=clamp((p-.75)/.1);ctx.fillStyle='#fff';ctx.font='600 30px Poppins';ctx.fillText('Show more ⌄',cx+32,cy+ch-34);ctx.globalAlpha=1;
+  watermark()}
+
+function frameRect(m){const[fw,fh]=fitBox(m,560,1060);return[(W-fw)/2,150+(1080-fh)/2,fw,fh]}
+function sTut(p,t,seg){drawBg(t);badge(val('badge'),78,clamp(p*seg.dur/.45));const v=S.video;const[x,y,w,h]=frameRect(v);
+  const a=eOut(p*seg.dur/.4);ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,y+h/2);const s=.9+.1*a;ctx.scale(s,s);ctx.translate(-W/2,-(y+h/2));
+  ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=44;ctx.fillStyle='#fff';rr(ctx,x-7,y-7,w+14,h+14,24);ctx.fill();ctx.shadowBlur=0;
+  ctx.save();rr(ctx,x,y,w,h,18);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);if(v.readyState>=2)ctx.drawImage(v,x,y,w,h);ctx.restore();ctx.restore();
+  const sp=+val('speed');if(sp>1){ctx.font='700 26px Poppins';const tx=`⏩ ${sp}x`;const tw=ctx.measureText(tx).width+28;ctx.fillStyle='rgba(0,0,0,.55)';rr(ctx,24,H-76,tw,46,23);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tx,38,H-52)}
+  watermark()}
+
+function sReveal(p,t,seg){const th=THEMES[theme];drawBg(t);const d=seg.dur;const m=resList()[0]||null;const[x,y,w,h]=frameRect(m||{naturalWidth:9,naturalHeight:14});
+  const pop=eBack(p*d/.5);ctx.save();ctx.translate(W/2,y+h/2);const s=.82+.18*pop;ctx.scale(s,s);ctx.translate(-W/2,-(y+h/2));
+  ctx.shadowColor=th.acc;ctx.shadowBlur=50;ctx.fillStyle='#fff';rr(ctx,x-7,y-7,w+14,h+14,24);ctx.fill();ctx.shadowBlur=0;
+  if(S.orig1&&m){const wp=eInOut((p*d-.5)/Math.min(1.6,d*.45));cover(S.orig1,x,y,w,h,18);
+    if(wp>0){ctx.save();rr(ctx,x,y,w,h,18);ctx.clip();ctx.beginPath();ctx.rect(x,y,w*wp,h);ctx.clip();cover(m,x,y,w,h,18);ctx.restore();
+      if(wp<1){const lx=x+w*wp;ctx.save();ctx.shadowColor=th.acc;ctx.shadowBlur=24;ctx.fillStyle='#fff';ctx.fillRect(lx-3,y,6,h);ctx.restore()}}
+    ctx.font='700 28px Poppins';ctx.textBaseline='middle';const lab=(tx,lx,al,a2)=>{ctx.globalAlpha=a2;const tw=ctx.measureText(tx).width+28;ctx.fillStyle='rgba(0,0,0,.6)';rr(ctx,al?lx-tw:lx,y+18,tw,46,23);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText(tx,al?lx-tw/2:lx+tw/2,y+42);ctx.globalAlpha=1};
+    lab('Before',x+18,false,clamp(1-wp*1.5));lab('After ✨',x+w-18,true,clamp((wp-.6)/.4))}
+  else cover(m,x,y,w,h,18,1,'আউটপুট ১ দাও');
+  ctx.restore();badge('Result ✨',78,clamp((p*d-.2)/.45));watermark()}
+
+function plane(cx,cy,r){ctx.fillStyle='#29a9eb';ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();ctx.fillStyle='#fff';const k=r/70;ctx.beginPath();ctx.moveTo(cx-38*k,cy+2*k);ctx.lineTo(cx+36*k,cy-30*k);ctx.lineTo(cx+22*k,cy+36*k);ctx.lineTo(cx+2*k,cy+20*k);ctx.lineTo(cx-8*k,cy+34*k);ctx.lineTo(cx-10*k,cy+14*k);ctx.closePath();ctx.fill();ctx.fillStyle='#c8e6f7';ctx.beginPath();ctx.moveTo(cx-10*k,cy+14*k);ctx.lineTo(cx+26*k,cy-18*k);ctx.lineTo(cx+2*k,cy+20*k);ctx.closePath();ctx.fill()}
+function sOutro(p,t,seg){const th=THEMES[theme];drawBg(t);ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(0,0,W,H);
+  const a1=eBack(clamp(p/.2));ctx.save();ctx.translate(W/2,190);ctx.scale(a1,a1);ctx.font='700 50px "Hind Siliguri",Poppins';const cl=wrap(val('cta'),620).slice(0,3);cl.forEach((l,i)=>{ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=8;ctx.strokeStyle='#000';ctx.strokeText(l,0,(i-(cl.length-1)/2)*64);ctx.fillStyle=i===cl.length-1?th.acc:'#fff';ctx.fillText(l,0,(i-(cl.length-1)/2)*64)});ctx.restore();
+  const a2=eOut(clamp((p-.08)/.25));ctx.save();ctx.globalAlpha=a2;ctx.translate(0,(1-a2)*80);
+  if(S.profile){const[w,h]=fitBox(S.profile,440,520);const x=(W-w)/2,y=310+(520-h)/2;ctx.fillStyle='#fff';rr(ctx,x-6,y-6,w+12,h+12,22);ctx.fill();cover(S.profile,x,y,w,h,16);
+    const bob=Math.sin(t*8)*12;ctx.save();ctx.translate(x+w-30+bob,y+h*.42);ctx.fillStyle='#ff2d55';ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(60,-38);ctx.lineTo(60,-14);ctx.lineTo(130,-14);ctx.lineTo(130,14);ctx.lineTo(60,14);ctx.lineTo(60,38);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore()}
+  else{ctx.fillStyle='rgba(255,255,255,.07)';rr(ctx,100,340,520,400,34);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.15)';ctx.lineWidth=2;ctx.stroke();plane(W/2,470,78+Math.sin(t*4)*3);
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='800 46px Poppins,"Hind Siliguri"';ctx.fillText(val('channel'),W/2,612);ctx.fillStyle='#7cc8ff';ctx.font='600 34px "Hind Siliguri",Poppins';ctx.fillText(val('link'),W/2,672)}
+  ctx.restore();
+  const a3=eOut(clamp((p-.2)/.2));if(a3>0){ctx.save();ctx.globalAlpha=a3;const bx=90,by=905,bw=540,bh=92;ctx.fillStyle='#25f4ee';rr(ctx,bx-5,by-5,bw,bh,46);ctx.fill();ctx.fillStyle='#fe2c55';rr(ctx,bx+5,by+5,bw,bh,46);ctx.fill();ctx.fillStyle='#fff';rr(ctx,bx,by,bw,bh,46);ctx.fill();
+    ctx.strokeStyle='#111';ctx.lineWidth=5;ctx.beginPath();ctx.arc(bx+52,by+42,15,0,7);ctx.stroke();ctx.beginPath();ctx.moveTo(bx+63,by+53);ctx.lineTo(bx+76,by+66);ctx.stroke();
+    const u=val('username');const n=Math.floor(u.length*clamp((p-.3)/.35));ctx.fillStyle='#111';ctx.font='600 38px Poppins';ctx.textAlign='left';ctx.textBaseline='middle';const s=u.slice(0,n);ctx.fillText(s,bx+96,by+bh/2+2);
+    if(Math.floor(t*2.5)%2===0){const cw=ctx.measureText(s).width;ctx.fillRect(bx+100+cw,by+24,3,44)}
+    ctx.globalAlpha=a3*clamp((p-.65)/.15);ctx.fillStyle='#fff';ctx.font='600 36px "Hind Siliguri",Poppins';ctx.textAlign='center';ctx.fillText(val('followText'),W/2,1080);ctx.restore()}}
+
+const SCENES={meme:sMeme,results:sResults,inputs:sInputs,tut:sTut,reveal:sReveal,outro:sOutro};
+
+/* ---------- render ---------- */
+let K=1;
+function setQuality(){K=+val('quality')||1;cv.width=W*K;cv.height=H*K}
+function segAt(t,tl){return tl.segs.find(s=>t<s.start+s.dur)||tl.segs[tl.segs.length-1]}
+function render(t,tl){const s=segAt(t,tl);ctx.setTransform(K,0,0,K,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.shadowBlur=0;SCENES[s.id](clamp((t-s.start)/s.dur),t,s);
+  const tr=t-s.start;if(tr<.12&&s.start>0){ctx.fillStyle=`rgba(255,255,255,${(1-tr/.12)*.6})`;ctx.fillRect(0,0,W,H)}
+  $('tnow').textContent=t.toFixed(1)+'s';$('scene').textContent=NAMES[s.id];return s}
+
+let TL=timeline();
+function refresh(){TL=timeline();$('scrub').max=TL.total.toFixed(2);$('ttot').textContent=TL.total.toFixed(1)+'s';if(!playing)scrubTo(Math.min(+$('scrub').value,TL.total-.01))}
+function scrubTo(t){const s=render(t,TL);if(s.id==='meme'&&isVid(S.meme)){S.meme.pause();S.meme.currentTime=Math.min(t-s.start,S.mdur-.05);S.meme.onseeked=()=>{if(!playing)render(t,TL)}}if(s.id==='tut'&&S.video){const[a]=trim();const vt=a+(t-s.start)*(+val('speed'));S.video.pause();S.video.currentTime=Math.min(vt,S.vdur-.05);S.video.onseeked=()=>{if(!playing)render(t,TL)}}}
+
+/* ---------- playback / export ---------- */
+let AC=null,ADEST=null;
+function memeAudio(){if(!isVid(S.meme))return null;if(!val('memeSound')){S.meme.muted=true;return null}try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();ADEST=AC.createMediaStreamDestination()}if(!S.meme._src){S.meme._src=AC.createMediaElementSource(S.meme);S.meme._src.connect(ADEST);S.meme._src.connect(AC.destination)}AC.resume();S.meme.muted=false;return ADEST.stream.getAudioTracks()[0]||null}catch(e){S.meme.muted=true;return null}}
+let playing=false,raf=0,rec=null,chunks=[],outBlob=null,outExt='mp4';
+function setBusy(on,rec){playing=on;$('bPlay').textContent=on&&!rec?'■ থামাও':'▶ প্রিভিউ';$('bRec').disabled=on&&!rec;$('bPlay').disabled=on&&rec;$('bRec').textContent=on&&rec?'■ বাতিল':'⬇ ভিডিও বানাও';$('scrub').disabled=on}
+function stop(cancel){cancelAnimationFrame(raf);if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();const r=rec;rec=null;if(r){r._cancel=!!cancel;if(r.state!=='inactive')r.stop()}setBusy(false)}
+function run(record){TL=timeline();refresh();let cur=null;
+  if(record){const aTrack=memeAudio();const types=aTrack?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']:['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
+    if(!window.MediaRecorder||!cv.captureStream){$('status').textContent='এই ব্রাউজারে ভিডিও রেকর্ড হয় না। Chrome বা Safari-এর নতুন ভার্সন ব্যবহার করো।';return}
+    const mime=types.find(m=>MediaRecorder.isTypeSupported(m))||'';outExt=mime.includes('mp4')?'mp4':'webm';
+    const stream=cv.captureStream(30);if(aTrack)stream.addTrack(aTrack);chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:K>1?14e6:8e6}:{});
+    rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    const R=rec;R.onstop=()=>{stream.getVideoTracks().forEach(tr=>tr.stop());if(R._cancel){$('status').textContent='বাতিল হয়েছে।';return}finish(new Blob(chunks,{type:mime||'video/webm'}))};
+    rec.start(200);$('status').textContent='ভিডিও তৈরি হচ্ছে… পেজ খোলা রাখো';}
+  if(!record)memeAudio();setBusy(true,record);const t0=performance.now();
+  const loop=()=>{const t=(performance.now()-t0)/1000;
+    if(t>=TL.total){if(isVid(S.meme))S.meme.pause();render(TL.total-.001,TL);if(record){setTimeout(()=>{if(rec){const r=rec;rec=null;r.stop()}if(S.video)S.video.pause();setBusy(false)},250)}else{if(S.video)S.video.pause();setBusy(false)}return}
+    const s=segAt(t,TL);
+    if(s!==cur){if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();cur=s;if(s.id==='meme'&&isVid(S.meme)){S.meme.currentTime=t-s.start;S.meme.playbackRate=1;S.meme.play().catch(()=>{})}if(s.id==='tut'&&S.video){const[a]=trim();S.video.currentTime=a+(t-s.start)*(+val('speed'));S.video.playbackRate=Math.min(16,+val('speed'));S.video.play().catch(()=>{})}}
+    render(t,TL);$('scrub').value=t;if(record)$('status').textContent=`ভিডিও তৈরি হচ্ছে… ${Math.round(t/TL.total*100)}% (পেজ খোলা রাখো)`;raf=requestAnimationFrame(loop)};
+  loop()}
+function finish(blob){outBlob=blob;const u=URL.createObjectURL(blob);$('outv').src=u;$('out').classList.add('on');
+  $('outInfo').textContent=`${outExt.toUpperCase()} · ${(blob.size/1048576).toFixed(1)} MB · ${TL.total.toFixed(1)} সেকেন্ড`+(outExt==='webm'?' — টিকটক WebM নেয়; সমস্যা হলে CapCut-এ খুলে MP4 এক্সপোর্ট করো।':'');
+  $('status').textContent='✅ ভিডিও তৈরি! নিচে হলুদ "💾 ভিডিও ফোনে সেভ করো" বাটন চাপো।';$('out').scrollIntoView({behavior:'smooth',block:'nearest'})}
+
+$('bPlay').onclick=()=>{if(playing)stop(true);else run(false)};
+$('bRec').onclick=()=>{if(playing)stop(true);else run(true)};
+$('scrub').oninput=e=>scrubTo(+e.target.value);
+
+let DL=null,dlTried=false;
+const sm=t=>{$('saveMsg').textContent=t};
+(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}dlTried=true})();
+$('bSave').onclick=async()=>{if(!outBlob){sm('আগে "ভিডিও বানাও" চাপো।');return}
+  if(window.AndroidSave){const nm='rahul-tutorial-'+new Date().toTimeString().slice(0,5).replace(':','-')+'.'+outExt;sm('⏳ গ্যালারিতে সেভ হচ্ছে…');const fr=new FileReader();fr.onload=()=>{const r=window.AndroidSave.save(String(fr.result).split(',')[1],nm);sm(r==='ok'?'✅ সেভ হয়েছে! গ্যালারিতে "Rahul Tutorial" ফোল্ডারে দেখো: '+nm:'❌ সেভ হয়নি: '+r)};fr.readAsDataURL(outBlob);return}
+  if(!window.claude){const nm='rahul-tutorial-'+new Date().toTimeString().slice(0,5).replace(':','-')+'.'+outExt;const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=nm;document.body.appendChild(a);a.click();a.remove();sm('✅ ডাউনলোড শুরু হয়েছে: '+nm+' — Downloads ফোল্ডার বা গ্যালারিতে দেখো।');return}
+  if(!DL){sm(dlTried?'এখান থেকে সেভ হচ্ছে না। টুলের লিংকটা Chrome-এ আলাদা ট্যাবে খুলে আবার চেষ্টা করো।':'একটু অপেক্ষা করে আবার চাপো…');return}
+  const name='rahul-tutorial-'+new Date().toTimeString().slice(0,5).replace(':','-')+'.'+outExt;
+  sm('⏳ সেভ হচ্ছে… নিচে বা উপরে কনফার্মেশন এলে "Save / Download" চাপো।');
+  try{await DL.save({filename:name,data:outBlob});sm('✅ সেভ হয়েছে: '+name+' — ফোনের Downloads ফোল্ডার বা গ্যালারিতে দেখো।')}
+  catch(e){const c=e&&e.code;sm(c==='declined'?'❌ সেভ বাতিল হয়েছে। আবার চাপো, এবার Save চাপো।':c==='rate_limited'?'একটা কনফার্মেশন আগেই খোলা আছে, সেটায় Save চাপো বা কয়েক সেকেন্ড পর আবার চেষ্টা করো।':c==='host_unavailable'?'❌ এই অ্যাপ থেকে ফাইল সেভ হয় না। টুলের লিংকটা Chrome-এ খুলে চেষ্টা করো।':'❌ সেভ হয়নি ('+(c||'error')+')। আবার চেষ্টা করো।')}};
+
+/* ---------- inputs ---------- */
+document.querySelectorAll('.file').forEach(box=>{const k=box.dataset.k,inp=box.querySelector('input'),sp=box.querySelector('span'),label=sp.textContent;
+  const clear=()=>{if(k==='video'&&S.video){S.video.remove()}if(k==='meme'&&isVid(S.meme)){S.meme.remove();S.mdur=0}S[k]=null;if(k==='video')S.vdur=0;box.classList.remove('has');box.querySelectorAll('img,video').forEach(e=>e.remove());sp.textContent=label;inp.value='';refresh()};
+  box.querySelector('.x').onclick=e=>{e.preventDefault();e.stopPropagation();clear()};
+  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(f);box.querySelectorAll('img,video').forEach(e=>e.remove());
+    if(k==='meme'&&f.type.startsWith('video')){if(isVid(S.meme))S.meme.remove();const v=document.createElement('video');v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('playsinline','');v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';v.src=url;document.body.appendChild(v);
+      v.onloadedmetadata=()=>{S.meme=v;S.mdur=v.duration||0;box.classList.add('has');sp.textContent='✓ মিম '+S.mdur.toFixed(1)+'s';const pv=document.createElement('video');pv.src=url;pv.muted=true;pv.playsInline=true;box.prepend(pv);refresh()};v.onerror=()=>{sp.textContent='ভিডিওটা খোলা যায়নি'}}
+    else if(k==='video'){if(S.video)S.video.remove();const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';v.src=url;document.body.appendChild(v);
+      v.onloadedmetadata=()=>{S.video=v;S.vdur=v.duration||0;box.classList.add('has');sp.textContent='✓ '+S.vdur.toFixed(1)+'s';const pv=document.createElement('video');pv.src=url;pv.muted=true;pv.playsInline=true;box.prepend(pv);
+        $('vinfo').textContent=`রেকর্ডিং ${S.vdur.toFixed(1)} সেকেন্ড, ${val('speed')}x স্পিডে টিউটোরিয়াল অংশ হবে ${((trim()[1]-trim()[0])/(+val('speed'))).toFixed(1)} সেকেন্ড।`;refresh()};
+      v.onerror=()=>{sp.textContent='ভিডিওটা খোলা যায়নি, অন্য ফরম্যাট দাও'}}
+    else{const im=new Image();im.onload=()=>{S[k]=im;box.classList.add('has');const pv=document.createElement('img');pv.src=url;pv.alt='';box.prepend(pv);sp.textContent='✓ বদলাতে চাপো';refresh()};im.onerror=()=>{sp.textContent='ছবিটা খোলা যায়নি'};im.src=url}}});
+
+const th=$('themes');th.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button type="button" data-t="${k}" aria-label="${k}" aria-pressed="${k===theme}" style="background:radial-gradient(circle at 35% 35%,${v.c1},${v.c2})"></button>`).join('');
+th.onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.t;th.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildBg();save();refresh()};
+FIELDS.forEach(f=>{$(f).addEventListener('input',()=>{if(f==='quality')setQuality();save();if(S.video&&['speed','trimStart','trimEnd'].includes(f)){const[a,b]=trim();$('vinfo').textContent=`রেকর্ডিং ${S.vdur.toFixed(1)} সেকেন্ড, ${val('speed')}x স্পিডে টিউটোরিয়াল অংশ হবে ${((b-a)/(+val('speed'))).toFixed(1)} সেকেন্ড।`}refresh()})});
+
+/* ---------- start ---------- */
+setQuality();buildBg();refresh();
+const fl=['800 40px Poppins','700 40px Poppins','italic 800 40px Poppins','600 30px Poppins','400 30px Poppins','700 40px "Hind Siliguri"','600 30px "Hind Siliguri"'];
+Promise.all(fl.map(f=>document.fonts.load(f,'Abc বাংলা'))).catch(()=>{}).then(()=>refresh());
+}
+</script>
+</body>
+</html>
