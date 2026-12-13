@@ -378,7 +378,10 @@ let DL=null,dlTried=false;
 const sm=t=>{$('saveMsg').textContent=t};
 (async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){}dlTried=true})();
 $('bSave').onclick=async()=>{if(!outBlob){sm('আগে "ভিডিও বানাও" চাপো।');return}
-  if(window.AndroidSave){const nm='rahul-tutorial-'+new Date().toTimeString().slice(0,5).replace(':','-')+'.'+outExt;sm('⏳ গ্যালারিতে সেভ হচ্ছে…');const fr=new FileReader();fr.onload=()=>{const r=window.AndroidSave.save(String(fr.result).split(',')[1],nm);sm(r==='ok'?'✅ সেভ হয়েছে! গ্যালারিতে "Rahul Tutorial" ফোল্ডারে দেখো: '+nm:'❌ সেভ হয়নি: '+r)};fr.readAsDataURL(outBlob);return}
+  if(window.AndroidSave){const nm='rahul-tutorial-'+new Date().toTimeString().slice(0,5).replace(':','-')+'.'+outExt;sm('⏳ গ্যালারিতে সেভ হচ্ছে…');
+    const B=window.AndroidSave,CH=3*1024*1024;const rd=bl=>new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const r=String(fr.result);ok(r.slice(r.indexOf('base64,')+7))};fr.onerror=no;fr.readAsDataURL(bl)});
+    try{let r=B.begin(nm);if(r!=='ok')throw r;for(let i=0;i<outBlob.size;i+=CH){r=B.append(await rd(outBlob.slice(i,i+CH)));if(r!=='ok')throw r;sm(`⏳ সেভ হচ্ছে… ${Math.min(100,Math.round((i+CH)/outBlob.size*100))}%`)}r=B.finish();if(r!=='ok')throw r;sm('✅ সেভ হয়েছে! গ্যালারিতে "Rahul Tutorial" ফোল্ডারে দেখো: '+nm)}
+    catch(e){sm('❌ সেভ হয়নি: '+e)}return}
   if(!window.claude){const nm='rahul-tutorial-'+new Date().toTimeString().slice(0,5).replace(':','-')+'.'+outExt;const a=document.createElement('a');a.href=URL.createObjectURL(outBlob);a.download=nm;document.body.appendChild(a);a.click();a.remove();sm('✅ ডাউনলোড শুরু হয়েছে: '+nm+' — Downloads ফোল্ডার বা গ্যালারিতে দেখো।');return}
   if(!DL){sm(dlTried?'এখান থেকে সেভ হচ্ছে না। টুলের লিংকটা Chrome-এ আলাদা ট্যাবে খুলে আবার চেষ্টা করো।':'একটু অপেক্ষা করে আবার চাপো…');return}
   const name='rahul-tutorial-'+new Date().toTimeString().slice(0,5).replace(':','-')+'.'+outExt;

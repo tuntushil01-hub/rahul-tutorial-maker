@@ -112,6 +112,76 @@ public class MainActivity extends Activity {
 
     /** Called from the page: window.AndroidSave.save(base64, filename) */
     private class SaveBridge {
+        private OutputStream cur;
+        private Uri curUri;
+        private File curFile;
+        private String curMime;
+
+        @JavascriptInterface
+        public String begin(String name) {
+            try {
+                closeQuietly();
+                curMime = name.endsWith(".mp4") ? "video/mp4" : "video/webm";
+                curUri = null;
+                curFile = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, curMime);
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Rahul Tutorial");
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    curUri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+                    if (curUri == null) return "storage error";
+                    cur = getContentResolver().openOutputStream(curUri);
+                } else {
+                    File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "Rahul Tutorial");
+                    if (!dir.exists()) dir.mkdirs();
+                    curFile = new File(dir, name);
+                    cur = new FileOutputStream(curFile);
+                }
+                return cur == null ? "storage error" : "ok";
+            } catch (Exception e) {
+                return String.valueOf(e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public String append(String base64) {
+            try {
+                if (cur == null) return "not started";
+                cur.write(Base64.decode(base64, Base64.DEFAULT));
+                return "ok";
+            } catch (Exception e) {
+                return String.valueOf(e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public String finish() {
+            try {
+                if (cur == null) return "not started";
+                cur.flush();
+                cur.close();
+                cur = null;
+                if (curUri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    getContentResolver().update(curUri, v, null, null);
+                }
+                if (curFile != null) {
+                    MediaScannerConnection.scanFile(MainActivity.this, new String[]{curFile.getAbsolutePath()}, new String[]{curMime}, null);
+                }
+                return "ok";
+            } catch (Exception e) {
+                return String.valueOf(e.getMessage());
+            }
+        }
+
+        private void closeQuietly() {
+            try { if (cur != null) cur.close(); } catch (Exception ignored) { }
+            cur = null;
+        }
+
         @JavascriptInterface
         public String save(String base64, String name) {
             try {
