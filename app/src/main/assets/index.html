@@ -204,7 +204,15 @@ Final output 🔥</textarea></label>
     <label>কোয়ালিটি<select id="quality"><option value="1">720p (দ্রুত)</option><option value="1.5">1080p</option></select></label>
     <label class="chk"><input type="checkbox" id="showWm" checked> কোণায় ইউজারনেম</label>
     <label class="chk"><input type="checkbox" id="transOn" checked> অংশ বদলানোর সময় ট্রানজিশন</label>
-    <label>ট্রানজিশনের ধরন<select id="transType"><option value="zoom" selected>জুম ব্লার + ফ্ল্যাশ</option><option value="circle">গোল আলোয় খুলে যাওয়া</option><option value="shutter">ক্যামেরা শাটার</option><option value="glitch">গ্লিচ (ডিজিটাল ঝাঁকুনি)</option><option value="swipe">সোয়াইপ</option><option value="random">🎲 এলোমেলো (প্রতি ধাপে আলাদা)</option></select></label>
+    <label>ট্রানজিশনের ধরন<select id="transType"><option value="zoom" selected>জুম ব্লার + ফ্ল্যাশ</option><option value="circle">গোল আলোয় খুলে যাওয়া</option><option value="shutter">ক্যামেরা শাটার</option><option value="glitch">গ্লিচ (ডিজিটাল ঝাঁকুনি)</option><option value="swipe">সোয়াইপ</option><option value="random">🎲 এলোমেলো (প্রতি ধাপে আলাদা)</option><option value="custom">✏️ নিজে সাজাও (প্রতি ধাপে আলাদা)</option></select></label>
+    <div class="full" id="customTrans" style="grid-column:1/-1;display:none;background:#0b1528;border:1px solid var(--line);border-radius:14px;padding:12px;gap:10px">
+      <div style="font-weight:700;color:var(--acc)">✏️ প্রতিটা ধাপের ট্রানজিশন</div>
+      <label class="ctrow" data-sec2="meme" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;color:var(--ink)"><span>১ → ২ রেজাল্ট থেকে ওয়াও</span><select id="ct_meme"><option value="zoom">জুম ব্লার + ফ্ল্যাশ</option><option value="circle">গোল আলো</option><option value="shutter">ক্যামেরা শাটার</option><option value="glitch">গ্লিচ</option><option value="swipe">সোয়াইপ</option><option value="none">ট্রানজিশন ছাড়া</option></select></label>
+      <label class="ctrow" data-sec2="social" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;color:var(--ink)"><span>২ → ৩ ওয়াও থেকে সোশ্যাল/ওয়ালপেপার</span><select id="ct_social"><option value="zoom">জুম ব্লার + ফ্ল্যাশ</option><option value="circle">গোল আলো</option><option value="shutter">ক্যামেরা শাটার</option><option value="glitch">গ্লিচ</option><option value="swipe">সোয়াইপ</option><option value="none">ট্রানজিশন ছাড়া</option></select></label>
+      <label class="ctrow" data-sec2="announce" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;color:var(--ink)"><span>৩ → ৪ সোশ্যাল থেকে ঘোষণা</span><select id="ct_announce"><option value="zoom">জুম ব্লার + ফ্ল্যাশ</option><option value="circle">গোল আলো</option><option value="shutter">ক্যামেরা শাটার</option><option value="glitch">গ্লিচ</option><option value="swipe">সোয়াইপ</option><option value="none">ট্রানজিশন ছাড়া</option></select></label>
+      <label class="ctrow" data-sec2="tut" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;color:var(--ink)"><span>৪ → ৫ ঘোষণা থেকে স্ক্রিন রেকর্ডিং</span><select id="ct_tut"><option value="zoom">জুম ব্লার + ফ্ল্যাশ</option><option value="circle">গোল আলো</option><option value="shutter">ক্যামেরা শাটার</option><option value="glitch">গ্লিচ</option><option value="swipe">সোয়াইপ</option><option value="none">ট্রানজিশন ছাড়া</option></select></label>
+      <label class="ctrow" data-sec2="outro" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;color:var(--ink)"><span>৫ → ৬ রেকর্ডিং থেকে টেলিগ্রাম</span><select id="ct_outro"><option value="zoom">জুম ব্লার + ফ্ল্যাশ</option><option value="circle">গোল আলো</option><option value="shutter">ক্যামেরা শাটার</option><option value="glitch">গ্লিচ</option><option value="swipe">সোয়াইপ</option><option value="none">ট্রানজিশন ছাড়া</option></select></label>
+    </div>
     <label class="chk"><input type="checkbox" id="progOn" checked> উপরে ধাপের প্রগ্রেস বার</label>
     <label class="chk"><input type="checkbox" id="whooshOn" checked> ট্রানজিশনে "হুশ" সাউন্ড</label>
     <details class="full"><summary style="cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center">ঐচ্ছিক অংশ (চাইলে যোগ করো)</summary>
@@ -235,7 +243,7 @@ const THEMES={
   dark:{c1:'#384055',c2:'#06070b',acc:'#00e5ff',card:'rgba(22,24,34,0.95)'}
 };
 let theme='blue';
-const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','transOn','transType','tr_meme','tr_social','tr_announce','tr_tut','tr_outro','progOn','whooshOn','on_results','on_meme','on_social','on_announce','on_tut','on_outro','outroMax','tutSteps','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
+const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','transOn','transType','ct_meme','ct_social','ct_announce','ct_tut','ct_outro','tr_meme','tr_social','tr_announce','tr_tut','tr_outro','progOn','whooshOn','on_results','on_meme','on_social','on_announce','on_tut','on_outro','outroMax','tutSteps','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
 const KEY='rahul-tut-maker-v4';
 const val=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value};
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
@@ -442,7 +450,7 @@ function setQuality(){K=+val('quality')||1;cv.width=W*K;cv.height=H*K}
 function segAt(t,tl){return tl.segs.find(s=>t<s.start+s.dur)||tl.segs[tl.segs.length-1]}
 let OC1=null,OC2=null;const TD=.5;
 const TTYPES=['zoom','circle','shutter','glitch','swipe'];
-function transFor(s,idx){if(idx<1)return 'none';const el=document.getElementById('tr_'+s.id);const own=el?el.value:'default';if(own&&own!=='default')return own;const g=val('transType')||'zoom';return g==='random'?TTYPES[(idx-1)%TTYPES.length]:g}
+function transFor(s,idx){if(idx<1)return 'none';const el=document.getElementById('tr_'+s.id);const own=el?el.value:'default';if(own&&own!=='default')return own;const g=val('transType')||'zoom';if(g==='custom'){const c=document.getElementById('ct_'+s.id);return c?c.value:'zoom'}return g==='random'?TTYPES[(idx-1)%TTYPES.length]:g}
 function composeTrans(type,q,idx){const M=MAIN,X=cv.width,Y=cv.height;M.setTransform(1,0,0,1,0,0);M.globalAlpha=1;M.filter='none';M.shadowBlur=0;M.globalCompositeOperation='source-over';M.fillStyle='#000';M.fillRect(0,0,X,Y);
   const zoomDraw=(img,z,bl,al)=>{M.save();M.globalAlpha=al;if(bl>.5)M.filter=`blur(${bl*K}px)`;M.translate(X/2,Y/2);M.scale(z,z);M.drawImage(img,-X/2,-Y/2);M.restore()};
   if(type==='zoom'){if(q<.5){const u=eInOut(q/.5);zoomDraw(OC1,1+.6*u,18*u,1)}else{const u=eInOut((q-.5)/.5);zoomDraw(OC2,1.6-.6*u,18*(1-u),1)}
@@ -570,7 +578,15 @@ const th=$('themes');th.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button t
 th.onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.t;th.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildBg();save();refresh()};
 FIELDS.forEach(f=>{$(f).addEventListener('input',()=>{if(f==='quality')setQuality();save();if(S.video&&['speed','trimStart','trimEnd'].includes(f)){const[a,b]=trim();$('vinfo').textContent=`রেকর্ডিং ${S.vdur.toFixed(1)} সেকেন্ড, ${val('speed')}x স্পিডে টিউটোরিয়াল অংশ হবে ${((b-a)/(+val('speed'))).toFixed(1)} সেকেন্ড।`}refresh()})});
 
-function secUI(){document.querySelectorAll('[data-sec]').forEach(c=>{const fs=c.closest('fieldset');fs.classList.toggle('off',!c.checked);c.parentElement.querySelector('b').textContent=c.checked?'চালু':'বন্ধ'})}
+const CTK=['meme','social','announce','tut','outro'],CTP=['zoom','circle','shutter','glitch','swipe'];
+function ctUI(){const on=val('transType')==='custom';$('customTrans').style.display=on?'grid':'none';
+  document.querySelectorAll('.ctrow').forEach(r=>{const c=document.getElementById('on_'+r.dataset.sec2);r.style.opacity=c&&!c.checked?.4:1})}
+let ctInit=false;try{ctInit=!!JSON.parse(localStorage.getItem(KEY)||'{}').ct_meme}catch(e){}
+CTK.forEach((k,i)=>{const tr=$('tr_'+k),ct=$('ct_'+k);if(!ctInit)ct.value=tr.value!=='default'?tr.value:CTP[i];
+  ct.addEventListener('change',()=>{tr.value=ct.value;save();refresh()});
+  tr.addEventListener('change',()=>{if(tr.value!=='default'){ct.value=tr.value;save()}})});
+$('transType').addEventListener('change',()=>{if(val('transType')==='custom')CTK.forEach(k=>{$('tr_'+k).value=$('ct_'+k).value});ctUI();save();refresh()});
+function secUI(){ctUI();document.querySelectorAll('[data-sec]').forEach(c=>{const fs=c.closest('fieldset');fs.classList.toggle('off',!c.checked);c.parentElement.querySelector('b').textContent=c.checked?'চালু':'বন্ধ'})}
 document.querySelectorAll('[data-sec]').forEach(c=>c.addEventListener('change',()=>{secUI();save();refresh()}));secUI();
 /* ---------- start ---------- */
 setQuality();buildBg();refresh();
