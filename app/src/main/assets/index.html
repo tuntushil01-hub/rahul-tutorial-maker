@@ -149,7 +149,11 @@ textarea{min-height:120px;resize:vertical}
       <select id="speed"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select></label>
     <label>শুরু (সেকেন্ড)<input type="number" id="trimStart" min="0" step="0.5" value="0"></label>
     <label>শেষ (সেকেন্ড, খালি = পুরোটা)<input type="number" id="trimEnd" min="0" step="0.5" placeholder="পুরোটা"></label>
-    <label class="chk"><input type="checkbox" id="tutSound" checked> রেকর্ডিংয়ের সাউন্ড/ভয়েস ভিডিওতে রাখো</label>
+    <label class="full">নিচের ধাপগুলো (প্রতি লাইনে একটা, সর্বোচ্চ ৪টা)
+      <textarea id="tutSteps" style="min-height:110px">Upload the picture + reference picture
+Paste my secret prompt
+Final output 🔥</textarea></label>
+    <label class="chk"><input type="checkbox" id="tutSound"> রেকর্ডিংয়ের সাউন্ড/ভয়েস ভিডিওতে রাখো</label>
     <p class="hint">ভয়েস পরিষ্কার শুনতে চাইলে স্পিড ১x বা ২x রাখো। ৪x-এর বেশি স্পিডে ব্রাউজার নিজেই সাউন্ড বন্ধ করে দেয়।</p>
     <p class="hint" id="vinfo">রেকর্ডিং দিলে মাঝের "Tutorial" অংশ তৈরি হবে। ভিডিওর অপ্রয়োজনীয় শুরু/শেষ কেটে দিতে পারো।</p>
   </fieldset>
@@ -213,14 +217,14 @@ const THEMES={
   dark:{c1:'#384055',c2:'#06070b',acc:'#00e5ff',card:'rgba(22,24,34,0.95)'}
 };
 let theme='blue';
-const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
+const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','tutSteps','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
 const KEY='rahul-tut-maker-v4';
 const val=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value};
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
 
 /* ---------- persistence ---------- */
-try{const fresh=!localStorage.getItem(KEY);const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('rahul-tut-maker-v3')||'null');if(s&&fresh)delete s.resultStyle;if(s){FIELDS.forEach(f=>{if(s[f]!==undefined){const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]}});if(s.theme&&THEMES[s.theme])theme=s.theme}}catch(e){}
-function save(){try{const o={theme};FIELDS.forEach(f=>o[f]=val(f));localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+try{const fresh=!localStorage.getItem(KEY);const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('rahul-tut-maker-v3')||'null');if(s&&fresh)delete s.resultStyle;if(s&&!s._t2)s.tutSound=false;if(s){FIELDS.forEach(f=>{if(s[f]!==undefined){const e=$(f);if(e.type==='checkbox')e.checked=s[f];else e.value=s[f]}});if(s.theme&&THEMES[s.theme])theme=s.theme}}catch(e){}
+function save(){try{const o={theme,_t2:1};FIELDS.forEach(f=>o[f]=val(f));localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 
 /* ---------- helpers ---------- */
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
@@ -315,7 +319,7 @@ const SICONS=[['👍','#3b82f6'],['📷','#ec4899'],['📌','#ef4444'],['🔁','
 const EMOJI='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 function sSocial(p,t,seg){const th=THEMES[theme];drawBg(t);const e=p*seg.dur;const tx=val('socialText');
   let y=96;
-  if(tx){ctx.font='700 54px "Hind Siliguri",Poppins';const lines=wrap(tx,600).slice(0,3);
+  if(tx){ctx.font='700 54px "Hind Siliguri",Poppins';const lines=wrap(tx,600);if(lines.length>1&&lines[lines.length-1].replace(/[\s\p{Extended_Pictographic}\uFE0F]/gu,'')===''){const l=lines.pop();lines[lines.length-1]+=' '+l}lines.splice(3);
     lines.forEach((l,i)=>{const a=eBack(clamp((e-i*.12)/.4));if(a<=0){y+=80;return}ctx.save();ctx.translate(W/2,y);ctx.scale(a,a);ctx.rotate(i%2?.012:-.012);
       ctx.font='700 54px "Hind Siliguri",Poppins';const w=ctx.measureText(l).width+40;ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=14;ctx.fillStyle=i%2?'#fff':th.acc;rr(ctx,-w/2,-38,w,76,16);ctx.fill();ctx.shadowBlur=0;
       ctx.fillStyle='#111';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(l,0,4);ctx.restore();y+=80});
@@ -336,8 +340,7 @@ function sSocial(p,t,seg){const th=THEMES[theme];drawBg(t);const e=p*seg.dur;con
       const gg=ctx.createLinearGradient(0,yy-size,0,yy);gg.addColorStop(0,'rgba(255,255,255,.92)');gg.addColorStop(.55,'rgba(225,240,255,.55)');gg.addColorStop(1,'rgba(255,255,255,.78)');
       ctx.save();ctx.shadowColor='rgba(0,30,60,.35)';ctx.shadowBlur=14*k;ctx.shadowOffsetY=3*k;ctx.fillStyle=gg;ctx.fillText(txt,W/2,yy);ctx.restore();
       ctx.save();ctx.lineWidth=Math.max(1,1.6*k);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.strokeText(txt,W/2,yy);ctx.restore()};
-    glass(d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}),Math.round(21*k),sy+92*k,600);
-    glass(String(d.getHours()%12||12).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),Math.round(96*k),sy+190*k,600);
+    glass(String(d.getHours()%12||12).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),Math.round(78*k),sy+138*k,600);
     ctx.fillStyle='rgba(255,255,255,.85)';rr(ctx,W/2-50*k,sy+sh-20*k,100*k,6*k,3*k);ctx.fill();ctx.restore()}
   if(e<.1){ctx.fillStyle=`rgba(255,255,255,${(1-e/.1)*.5})`;ctx.fillRect(0,0,W,H)}
   watermark()}
@@ -345,7 +348,7 @@ function sAnnounce(p,t,seg){const th=THEMES[theme];drawBg(t);const e=p*seg.dur;
   for(let i=0;i<2;i++){const rp=((e*.9+i/2)%1);ctx.strokeStyle=`rgba(255,255,255,${.35*(1-rp)})`;ctx.lineWidth=8;ctx.beginPath();ctx.arc(W/2,560,150+rp*380,0,7);ctx.stroke()}
   const a=eBack(clamp(e/.45));ctx.save();ctx.translate(W/2,560);ctx.scale(a,a);ctx.font='700 66px "Hind Siliguri",Poppins';const lines=wrap(val('announceText'),620).slice(0,4);
   lines.forEach((l,i)=>{const y=(i-(lines.length-1)/2)*86;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=12;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(l,0,y);ctx.fillStyle=i===lines.length-1?th.acc:'#fff';ctx.fillText(l,0,y)});ctx.restore();
-  const b=eBack(clamp((e-.35)/.35));if(b>0){ctx.save();ctx.translate(W/2,920-Math.abs(Math.sin(e*5))*40);ctx.scale(b,b);ctx.font='150px '+EMOJI;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('👇',0,0);ctx.restore()}
+  const b=eBack(clamp((e-.35)/.35));if(b>0){ctx.save();ctx.translate(W/2,920-Math.abs(Math.sin(e*5))*40);ctx.scale(b,b);const fl=(e%1.3)/1.3;if(fl<.18){const fa=1-fl/.18;const gr=ctx.createRadialGradient(30,-40,0,30,-40,170);gr.addColorStop(0,`rgba(255,255,255,${.9*fa})`);gr.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.arc(30,-40,170,0,7);ctx.fill()}ctx.font='150px '+EMOJI;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('📸',0,0);ctx.restore()}
   if(e<.1){ctx.fillStyle=`rgba(255,255,255,${(1-e/.1)*.6})`;ctx.fillRect(0,0,W,H)}
   watermark()}
 function sInputs(p,t,seg){const th=THEMES[theme];drawBg(t);
@@ -370,11 +373,18 @@ function sInputs(p,t,seg){const th=THEMES[theme];drawBg(t);
   watermark()}
 
 function frameRect(m){const[fw,fh]=fitBox(m,560,1060);return[(W-fw)/2,150+(1080-fh)/2,fw,fh]}
-function sTut(p,t,seg){drawBg(t);badge(val('badge'),78,clamp(p*seg.dur/.45));const v=S.video;const[x,y,w,h]=frameRect(v);
+function sTut(p,t,seg){drawBg(t);badge(val('badge'),78,clamp(p*seg.dur/.45));const v=S.video;const steps=String(val('tutSteps')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);let x,y,w,h;if(steps.length){const mh=steps.length>3?700:760;[w,h]=fitBox(v,560,mh);x=(W-w)/2;y=140+(mh-h)/2}else[x,y,w,h]=frameRect(v);
   const a=eOut(p*seg.dur/.4);ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,y+h/2);const s=.9+.1*a;ctx.scale(s,s);ctx.translate(-W/2,-(y+h/2));
   ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=44;ctx.fillStyle='#fff';rr(ctx,x-7,y-7,w+14,h+14,24);ctx.fill();ctx.shadowBlur=0;
   ctx.save();rr(ctx,x,y,w,h,18);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);if(v.readyState>=2)ctx.drawImage(v,x,y,w,h);ctx.restore();ctx.restore();
   const sp=+val('speed');if(sp>1){ctx.font='700 26px Poppins';const tx=`⏩ ${sp}x`;const tw=ctx.measureText(tx).width+28;ctx.fillStyle='rgba(0,0,0,.55)';rr(ctx,24,H-76,tw,46,23);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(tx,38,H-52)}
+  if(steps.length){const th=THEMES[theme];const n=steps.length,cur=Math.min(n-1,Math.floor(p*n));let ry=y+h+62;
+    for(let i=0;i<=cur;i++){const lt=p*seg.dur-i*seg.dur/n;const a=eBack(clamp(lt/.35));const done=i<cur;ctx.save();ctx.globalAlpha=done?.6:1;ctx.translate(W/2,ry);ctx.scale(i===cur?a:1,i===cur?a:1);
+      let fs=34;ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`;while(ctx.measureText(steps[i]).width>540&&fs>22){fs-=2;ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`}let txt=steps[i];while(ctx.measureText(txt).width>540&&txt.length>4)txt=txt.slice(0,-2);if(txt!==steps[i])txt+='…';
+      const tw=ctx.measureText(txt).width,bw=Math.min(660,tw+110),bx=-bw/2;
+      ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12;ctx.fillStyle=done?'rgba(0,0,0,.45)':'#fff';rr(ctx,bx,-30,bw,60,30);ctx.fill();ctx.shadowBlur=0;
+      ctx.fillStyle=done?'#22c55e':th.acc;ctx.beginPath();ctx.arc(bx+32,0,22,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font='800 24px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(done?'✓':String(i+1),bx+32,1);
+      ctx.fillStyle=done?'#fff':'#111';ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`;ctx.textAlign='left';ctx.fillText(txt,bx+66,2);ctx.restore();ry+=74}}
   watermark()}
 
 function sReveal(p,t,seg){const th=THEMES[theme];drawBg(t);const d=seg.dur;const m=resList()[0]||null;const[x,y,w,h]=frameRect(m||{naturalWidth:9,naturalHeight:14});
