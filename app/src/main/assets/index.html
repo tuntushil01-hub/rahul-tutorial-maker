@@ -198,6 +198,9 @@ Final output 🔥</textarea></label>
     <label>আউট্রো (সেকেন্ড)<input type="number" id="outroDur" min="0" max="15" step="0.5" value="4"></label>
     <label>কোয়ালিটি<select id="quality"><option value="1">720p (দ্রুত)</option><option value="1.5">1080p</option></select></label>
     <label class="chk"><input type="checkbox" id="showWm" checked> কোণায় ইউজারনেম</label>
+    <label class="chk"><input type="checkbox" id="transOn" checked> অংশ বদলানোর সময় সোয়াইপ ট্রানজিশন</label>
+    <label class="chk"><input type="checkbox" id="progOn" checked> উপরে ধাপের প্রগ্রেস বার</label>
+    <label class="chk"><input type="checkbox" id="whooshOn" checked> ট্রানজিশনে "হুশ" সাউন্ড</label>
     <details class="full"><summary style="cursor:pointer;color:var(--ink);font-weight:600;min-height:44px;display:flex;align-items:center">ঐচ্ছিক অংশ (চাইলে যোগ করো)</summary>
       <div style="display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));padding-top:8px">
         <label>প্রম্পট কার্ড, রেকর্ডিংয়ের আগে (সেকেন্ড, ০ = বাদ)<input type="number" id="inputsDur" min="0" max="15" step="0.5" value="0"></label>
@@ -215,7 +218,7 @@ Final output 🔥</textarea></label>
 <script>
 {
 const W=720,H=1280;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const cv=document.getElementById('cv');let ctx=cv.getContext('2d');const MAIN=ctx;
 const $=id=>document.getElementById(id);
 const S={meme:null,mdur:0,r1:null,r2:null,r3:null,orig1:null,orig2:null,profile:null,video:null,vdur:0};
 const THEMES={
@@ -226,7 +229,7 @@ const THEMES={
   dark:{c1:'#384055',c2:'#06070b',acc:'#00e5ff',card:'rgba(22,24,34,0.95)'}
 };
 let theme='blue';
-const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','on_results','on_meme','on_social','on_announce','on_tut','on_outro','outroMax','tutSteps','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
+const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','transOn','progOn','whooshOn','on_results','on_meme','on_social','on_announce','on_tut','on_outro','outroMax','tutSteps','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
 const KEY='rahul-tut-maker-v4';
 const val=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value};
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
@@ -431,8 +434,20 @@ const SCENES={social:sSocial,announce:sAnnounce,meme:sMeme,results:sResults,inpu
 let K=1;
 function setQuality(){K=+val('quality')||1;cv.width=W*K;cv.height=H*K}
 function segAt(t,tl){return tl.segs.find(s=>t<s.start+s.dur)||tl.segs[tl.segs.length-1]}
-function render(t,tl){const s=segAt(t,tl);ctx.setTransform(K,0,0,K,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.shadowBlur=0;SCENES[s.id](clamp((t-s.start)/s.dur),t,s);
-  const tr=t-s.start;if(tr<.12&&s.start>0){ctx.fillStyle=`rgba(255,255,255,${(1-tr/.12)*.6})`;ctx.fillRect(0,0,W,H)}
+let OC1=null,OC2=null;const TD=.42;
+function offC(o){if(!o||o.width!==cv.width||o.height!==cv.height){o=document.createElement('canvas');o.width=cv.width;o.height=cv.height}return o}
+function drawScene(target,s,t){ctx=target;ctx.setTransform(K,0,0,K,0,0);ctx.globalAlpha=1;ctx.filter='none';ctx.shadowBlur=0;ctx.shadowOffsetY=0;SCENES[s.id](clamp((t-s.start)/s.dur),t,s);ctx=MAIN}
+function progress(t,tl){const n=tl.segs.length;if(n<2)return;const m=24,gap=8,w=(W-2*m-gap*(n-1))/n,y=14;ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=6;
+  tl.segs.forEach((s,i)=>{const x=m+i*(w+gap);ctx.fillStyle='rgba(255,255,255,.35)';rr(ctx,x,y,w,7,3.5);ctx.fill();const f=clamp((t-s.start)/s.dur);if(f>0){ctx.fillStyle='#fff';rr(ctx,x,y,Math.max(7,w*f),7,3.5);ctx.fill()}});ctx.restore()}
+function render(t,tl){const s=segAt(t,tl);const idx=tl.segs.indexOf(s);const tr=t-s.start;
+  if(val('transOn')&&idx>0&&tr<TD){const ps=tl.segs[idx-1];OC1=offC(OC1);OC2=offC(OC2);const c1=OC1.getContext('2d'),c2=OC2.getContext('2d');
+    drawScene(c1,ps,s.start-.001);drawScene(c2,s,t);
+    const e=eInOut(tr/TD),X=cv.width,v=Math.sin(Math.PI*e);MAIN.setTransform(1,0,0,1,0,0);MAIN.globalAlpha=1;MAIN.filter='none';MAIN.shadowBlur=0;MAIN.fillStyle='#000';MAIN.fillRect(0,0,X,cv.height);
+    const ax=-e*X,bx=(1-e)*X;MAIN.drawImage(OC1,ax,0);MAIN.drawImage(OC2,bx,0);
+    if(v>.05){MAIN.globalAlpha=.3*v;MAIN.drawImage(OC1,ax+45*v*K,0);MAIN.drawImage(OC2,bx+45*v*K,0);MAIN.drawImage(OC2,bx+90*v*K,0);MAIN.globalAlpha=1;
+      const g=MAIN.createLinearGradient(bx-70*K,0,bx+70*K,0);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.5,`rgba(255,255,255,${.8*v})`);g.addColorStop(1,'rgba(255,255,255,0)');MAIN.fillStyle=g;MAIN.fillRect(bx-70*K,0,140*K,cv.height)}}
+  else{drawScene(MAIN,s,t);if(!val('transOn')&&tr<.12&&s.start>0){MAIN.setTransform(K,0,0,K,0,0);MAIN.fillStyle=`rgba(255,255,255,${(1-tr/.12)*.6})`;MAIN.fillRect(0,0,W,H)}}
+  ctx=MAIN;ctx.setTransform(K,0,0,K,0,0);ctx.globalAlpha=1;ctx.filter='none';if(val('progOn'))progress(t,tl);
   $('tnow').textContent=t.toFixed(1)+'s';$('scene').textContent=NAMES[s.id];return s}
 
 let TL=timeline();
@@ -451,7 +466,11 @@ function getAC(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)
 let VSRC=null;function stopVoice(){if(VSRC){try{VSRC.stop()}catch(e){}VSRC=null}}
 function playVoice(k,off){stopVoice();const buf=S[k+'buf'];if(!buf||off>=buf.duration)return false;const ac=getAC();const src=ac.createBufferSource();src.buffer=buf;src.connect(ADEST);src.connect(ac.destination);src.start(0,Math.max(0,off));VSRC=src;return true}
 let HAS_AUDIO=false;
-function memeAudio(){try{let any=routeAudio(S.meme,val('memeSound'));any=routeAudio(S.video,val('tutSound'))||any;for(const k of VOICES){if(S[k+'buf']){getAC();any=true}else if(S[k])any=routeAudio(S[k],true)||any}HAS_AUDIO=any;if(!any)return null;AC.resume();return ADEST.stream.getAudioTracks()[0]||null}catch(e){HAS_AUDIO=false;return null}}
+let WH=null;function makeWhoosh(ac){const sr=ac.sampleRate,n=Math.floor(sr*.5),b=ac.createBuffer(1,n,sr),d=b.getChannelData(0);let y=0,y2=0,pk=0;
+  for(let i=0;i<n;i++){const q=i/n;const a=.015+.3*q*q;const x=Math.random()*2-1;y+=a*(x-y);y2+=a*.5*(y-y2);const env=Math.pow(Math.sin(Math.PI*Math.min(1,q*1.1)),2);d[i]=(y-y2*.6)*env;pk=Math.max(pk,Math.abs(d[i]))}
+  for(let i=0;i<n;i++)d[i]*=.55/(pk||1);return b}
+function playWhoosh(){try{const ac=getAC();if(!WH)WH=makeWhoosh(ac);const src=ac.createBufferSource();src.buffer=WH;src.connect(ADEST);src.connect(ac.destination);src.start()}catch(e){}}
+function memeAudio(){try{let any=routeAudio(S.meme,val('memeSound'));if(val('whooshOn')){getAC();any=true}any=routeAudio(S.video,val('tutSound'))||any;for(const k of VOICES){if(S[k+'buf']){getAC();any=true}else if(S[k])any=routeAudio(S[k],true)||any}HAS_AUDIO=any;if(!any)return null;AC.resume();return ADEST.stream.getAudioTracks()[0]||null}catch(e){HAS_AUDIO=false;return null}}
 let playing=false,raf=0,rec=null,chunks=[],outBlob=null,outExt='mp4';
 function setBusy(on,rec){playing=on;$('bPlay').textContent=on&&!rec?'■ থামাও':'▶ প্রিভিউ';$('bRec').disabled=on&&!rec;$('bPlay').disabled=on&&rec;$('bRec').textContent=on&&rec?'■ বাতিল':'⬇ ভিডিও বানাও';$('scrub').disabled=on}
 function stop(cancel){cancelAnimationFrame(raf);if(isVid(S.profile))S.profile.pause();stopVoice();VOICES.forEach(k=>S[k]&&S[k].pause());if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();const r=rec;rec=null;if(r){r._cancel=!!cancel;if(r.state!=='inactive')r.stop()}setBusy(false)}
@@ -467,7 +486,7 @@ function run(record){TL=timeline();refresh();let cur=null;
   const loop=()=>{const t=(performance.now()-t0)/1000;
     if(t>=TL.total){if(isVid(S.meme))S.meme.pause();VOICES.forEach(k=>S[k]&&S[k].pause());stopVoice();render(TL.total-.001,TL);if(record){setTimeout(()=>{if(rec){const r=rec;rec=null;r.stop()}if(S.video)S.video.pause();setBusy(false)},250)}else{if(S.video)S.video.pause();setBusy(false)}return}
     const s=segAt(t,TL);
-    if(s!==cur){if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();if(isVid(S.profile))S.profile.pause();if(s.id==='outro'&&isVid(S.profile)){S.profile.currentTime=Math.min(t-s.start,(S.pdur||1)-.05);S.profile.play().catch(()=>{})}VOICES.forEach(k=>S[k]&&S[k].pause());cur=s;{stopVoice();const vk=VOICE[s.id];if(vk&&S[vk+'buf'])playVoice(vk,t-s.start);else if(vk&&S[vk]&&t-s.start<(S[vk+'d']||0)){S[vk].currentTime=Math.max(0,t-s.start);S[vk].play().catch(()=>{})}}if(s.id==='meme'&&isVid(S.meme)){S.meme.currentTime=t-s.start;S.meme.playbackRate=1;S.meme.play().catch(()=>{})}if(s.id==='tut'&&S.video){const[a]=trim();S.video.currentTime=a+(t-s.start)*(+val('speed'));S.video.playbackRate=Math.min(16,+val('speed'));S.video.play().catch(()=>{})}}
+    if(s!==cur){if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();if(isVid(S.profile))S.profile.pause();if(s.id==='outro'&&isVid(S.profile)){S.profile.currentTime=Math.min(t-s.start,(S.pdur||1)-.05);S.profile.play().catch(()=>{})}VOICES.forEach(k=>S[k]&&S[k].pause());if(cur&&val('whooshOn'))playWhoosh();cur=s;{stopVoice();const vk=VOICE[s.id];if(vk&&S[vk+'buf'])playVoice(vk,t-s.start);else if(vk&&S[vk]&&t-s.start<(S[vk+'d']||0)){S[vk].currentTime=Math.max(0,t-s.start);S[vk].play().catch(()=>{})}}if(s.id==='meme'&&isVid(S.meme)){S.meme.currentTime=t-s.start;S.meme.playbackRate=1;S.meme.play().catch(()=>{})}if(s.id==='tut'&&S.video){const[a]=trim();S.video.currentTime=a+(t-s.start)*(+val('speed'));S.video.playbackRate=Math.min(16,+val('speed'));S.video.play().catch(()=>{})}}
     render(t,TL);$('scrub').value=t;if(record)$('status').textContent=`ভিডিও তৈরি হচ্ছে… ${Math.round(t/TL.total*100)}% (পেজ খোলা রাখো)`;raf=requestAnimationFrame(loop)};
   loop()}
 function finish(blob){outBlob=blob;const u=URL.createObjectURL(blob);$('outv').src=u;$('out').classList.add('on');
