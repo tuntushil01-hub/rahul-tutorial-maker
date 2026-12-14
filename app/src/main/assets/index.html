@@ -124,6 +124,8 @@ textarea{min-height:120px;resize:vertical}
       <select id="speed"><option>1</option><option>2</option><option>3</option><option selected>4</option><option>6</option><option>8</option><option>10</option></select></label>
     <label>শুরু (সেকেন্ড)<input type="number" id="trimStart" min="0" step="0.5" value="0"></label>
     <label>শেষ (সেকেন্ড, খালি = পুরোটা)<input type="number" id="trimEnd" min="0" step="0.5" placeholder="পুরোটা"></label>
+    <label class="chk"><input type="checkbox" id="tutSound" checked> রেকর্ডিংয়ের সাউন্ড/ভয়েস ভিডিওতে রাখো</label>
+    <p class="hint">ভয়েস পরিষ্কার শুনতে চাইলে স্পিড ১x বা ২x রাখো। ৪x-এর বেশি স্পিডে ব্রাউজার নিজেই সাউন্ড বন্ধ করে দেয়।</p>
     <p class="hint" id="vinfo">রেকর্ডিং দিলে মাঝের "Tutorial" অংশ তৈরি হবে। ভিডিওর অপ্রয়োজনীয় শুরু/শেষ কেটে দিতে পারো।</p>
   </fieldset>
 
@@ -184,7 +186,7 @@ const THEMES={
   dark:{c1:'#384055',c2:'#06070b',acc:'#00e5ff',card:'rgba(22,24,34,0.95)'}
 };
 let theme='blue';
-const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
+const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
 const KEY='rahul-tut-maker-v4';
 const val=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value};
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
@@ -347,7 +349,8 @@ function scrubTo(t){const s=render(t,TL);if(s.id==='meme'&&isVid(S.meme)){S.meme
 
 /* ---------- playback / export ---------- */
 let AC=null,ADEST=null;
-function memeAudio(){if(!isVid(S.meme))return null;if(!val('memeSound')){S.meme.muted=true;return null}try{if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();ADEST=AC.createMediaStreamDestination()}if(!S.meme._src){S.meme._src=AC.createMediaElementSource(S.meme);S.meme._src.connect(ADEST);S.meme._src.connect(AC.destination)}AC.resume();S.meme.muted=false;return ADEST.stream.getAudioTracks()[0]||null}catch(e){S.meme.muted=true;return null}}
+function routeAudio(el,on){if(!isVid(el))return false;if(!on){el.muted=true;return false}if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();ADEST=AC.createMediaStreamDestination()}if(!el._src){el._src=AC.createMediaElementSource(el);el._src.connect(ADEST);el._src.connect(AC.destination)}el.muted=false;el.preservesPitch=true;return true}
+function memeAudio(){try{const a=routeAudio(S.meme,val('memeSound'));const b=routeAudio(S.video,val('tutSound'));if(!a&&!b)return null;AC.resume();return ADEST.stream.getAudioTracks()[0]||null}catch(e){if(isVid(S.meme))S.meme.muted=true;if(S.video)S.video.muted=true;return null}}
 let playing=false,raf=0,rec=null,chunks=[],outBlob=null,outExt='mp4';
 function setBusy(on,rec){playing=on;$('bPlay').textContent=on&&!rec?'■ থামাও':'▶ প্রিভিউ';$('bRec').disabled=on&&!rec;$('bPlay').disabled=on&&rec;$('bRec').textContent=on&&rec?'■ বাতিল':'⬇ ভিডিও বানাও';$('scrub').disabled=on}
 function stop(cancel){cancelAnimationFrame(raf);if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();const r=rec;rec=null;if(r){r._cancel=!!cancel;if(r.state!=='inactive')r.stop()}setBusy(false)}
