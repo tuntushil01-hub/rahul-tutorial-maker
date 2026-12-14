@@ -411,11 +411,15 @@ function scrubTo(t){const s=render(t,TL);if(s.id==='meme'&&isVid(S.meme)){S.meme
 /* ---------- playback / export ---------- */
 let AC=null,ADEST=null;
 const isMedia=el=>!!el&&(el.tagName==='VIDEO'||el.tagName==='AUDIO');
-function routeAudio(el,on){if(!isMedia(el))return false;if(!on){el.muted=true;return false}if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();ADEST=AC.createMediaStreamDestination()}if(!el._src){el._src=AC.createMediaElementSource(el);el._src.connect(ADEST);el._src.connect(AC.destination)}el.muted=false;el.preservesPitch=true;return true}
-function memeAudio(){try{let any=routeAudio(S.meme,val('memeSound'));any=routeAudio(S.video,val('tutSound'))||any;for(const k of VOICES)if(S[k])any=routeAudio(S[k],true)||any;if(!any)return null;AC.resume();return ADEST.stream.getAudioTracks()[0]||null}catch(e){return null}}
+function routeAudio(el,on){if(!isMedia(el))return false;if(!on){el.muted=true;return false}getAC();if(!el._src){el._src=AC.createMediaElementSource(el);el._src.connect(ADEST);el._src.connect(AC.destination)}el.muted=false;el.preservesPitch=true;return true}
+function getAC(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();ADEST=AC.createMediaStreamDestination()}return AC}
+let VSRC=null;function stopVoice(){if(VSRC){try{VSRC.stop()}catch(e){}VSRC=null}}
+function playVoice(k,off){stopVoice();const buf=S[k+'buf'];if(!buf||off>=buf.duration)return false;const ac=getAC();const src=ac.createBufferSource();src.buffer=buf;src.connect(ADEST);src.connect(ac.destination);src.start(0,Math.max(0,off));VSRC=src;return true}
+let HAS_AUDIO=false;
+function memeAudio(){try{let any=routeAudio(S.meme,val('memeSound'));any=routeAudio(S.video,val('tutSound'))||any;for(const k of VOICES){if(S[k+'buf']){getAC();any=true}else if(S[k])any=routeAudio(S[k],true)||any}HAS_AUDIO=any;if(!any)return null;AC.resume();return ADEST.stream.getAudioTracks()[0]||null}catch(e){HAS_AUDIO=false;return null}}
 let playing=false,raf=0,rec=null,chunks=[],outBlob=null,outExt='mp4';
 function setBusy(on,rec){playing=on;$('bPlay').textContent=on&&!rec?'■ থামাও':'▶ প্রিভিউ';$('bRec').disabled=on&&!rec;$('bPlay').disabled=on&&rec;$('bRec').textContent=on&&rec?'■ বাতিল':'⬇ ভিডিও বানাও';$('scrub').disabled=on}
-function stop(cancel){cancelAnimationFrame(raf);VOICES.forEach(k=>S[k]&&S[k].pause());if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();const r=rec;rec=null;if(r){r._cancel=!!cancel;if(r.state!=='inactive')r.stop()}setBusy(false)}
+function stop(cancel){cancelAnimationFrame(raf);stopVoice();VOICES.forEach(k=>S[k]&&S[k].pause());if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();const r=rec;rec=null;if(r){r._cancel=!!cancel;if(r.state!=='inactive')r.stop()}setBusy(false)}
 function run(record){TL=timeline();refresh();let cur=null;
   if(record){const aTrack=memeAudio();const types=aTrack?['video/mp4;codecs=avc1.42E01F,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4']:['video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm','video/mp4'];
     if(!window.MediaRecorder||!cv.captureStream){$('status').textContent='এই ব্রাউজারে ভিডিও রেকর্ড হয় না। Chrome বা Safari-এর নতুন ভার্সন ব্যবহার করো।';return}
@@ -426,13 +430,13 @@ function run(record){TL=timeline();refresh();let cur=null;
     rec.start(200);$('status').textContent='ভিডিও তৈরি হচ্ছে… পেজ খোলা রাখো';}
   if(!record)memeAudio();setBusy(true,record);const t0=performance.now();
   const loop=()=>{const t=(performance.now()-t0)/1000;
-    if(t>=TL.total){if(isVid(S.meme))S.meme.pause();VOICES.forEach(k=>S[k]&&S[k].pause());render(TL.total-.001,TL);if(record){setTimeout(()=>{if(rec){const r=rec;rec=null;r.stop()}if(S.video)S.video.pause();setBusy(false)},250)}else{if(S.video)S.video.pause();setBusy(false)}return}
+    if(t>=TL.total){if(isVid(S.meme))S.meme.pause();VOICES.forEach(k=>S[k]&&S[k].pause());stopVoice();render(TL.total-.001,TL);if(record){setTimeout(()=>{if(rec){const r=rec;rec=null;r.stop()}if(S.video)S.video.pause();setBusy(false)},250)}else{if(S.video)S.video.pause();setBusy(false)}return}
     const s=segAt(t,TL);
-    if(s!==cur){if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();VOICES.forEach(k=>S[k]&&S[k].pause());cur=s;{const vk=VOICE[s.id];if(vk&&S[vk]&&t-s.start<(S[vk+'d']||0)){S[vk].currentTime=Math.max(0,t-s.start);S[vk].play().catch(()=>{})}}if(s.id==='meme'&&isVid(S.meme)){S.meme.currentTime=t-s.start;S.meme.playbackRate=1;S.meme.play().catch(()=>{})}if(s.id==='tut'&&S.video){const[a]=trim();S.video.currentTime=a+(t-s.start)*(+val('speed'));S.video.playbackRate=Math.min(16,+val('speed'));S.video.play().catch(()=>{})}}
+    if(s!==cur){if(S.video)S.video.pause();if(isVid(S.meme))S.meme.pause();VOICES.forEach(k=>S[k]&&S[k].pause());cur=s;{stopVoice();const vk=VOICE[s.id];if(vk&&S[vk+'buf'])playVoice(vk,t-s.start);else if(vk&&S[vk]&&t-s.start<(S[vk+'d']||0)){S[vk].currentTime=Math.max(0,t-s.start);S[vk].play().catch(()=>{})}}if(s.id==='meme'&&isVid(S.meme)){S.meme.currentTime=t-s.start;S.meme.playbackRate=1;S.meme.play().catch(()=>{})}if(s.id==='tut'&&S.video){const[a]=trim();S.video.currentTime=a+(t-s.start)*(+val('speed'));S.video.playbackRate=Math.min(16,+val('speed'));S.video.play().catch(()=>{})}}
     render(t,TL);$('scrub').value=t;if(record)$('status').textContent=`ভিডিও তৈরি হচ্ছে… ${Math.round(t/TL.total*100)}% (পেজ খোলা রাখো)`;raf=requestAnimationFrame(loop)};
   loop()}
 function finish(blob){outBlob=blob;const u=URL.createObjectURL(blob);$('outv').src=u;$('out').classList.add('on');
-  $('outInfo').textContent=`${outExt.toUpperCase()} · ${(blob.size/1048576).toFixed(1)} MB · ${TL.total.toFixed(1)} সেকেন্ড`+(outExt==='webm'?' — টিকটক WebM নেয়; সমস্যা হলে CapCut-এ খুলে MP4 এক্সপোর্ট করো।':'');
+  $('outInfo').textContent=`${outExt.toUpperCase()} · ${HAS_AUDIO?'🔊 সাউন্ডসহ':'🔇 সাউন্ড ছাড়া'} · ${(blob.size/1048576).toFixed(1)} MB · ${TL.total.toFixed(1)} সেকেন্ড`+(outExt==='webm'?' — টিকটক WebM নেয়; সমস্যা হলে CapCut-এ খুলে MP4 এক্সপোর্ট করো।':'');
   $('status').textContent='✅ ভিডিও তৈরি! নিচে হলুদ "💾 ভিডিও ফোনে সেভ করো" বাটন চাপো।';$('out').scrollIntoView({behavior:'smooth',block:'nearest'})}
 
 $('bPlay').onclick=()=>{if(playing)stop(true);else run(false)};
@@ -456,11 +460,12 @@ $('bSave').onclick=async()=>{if(!outBlob){sm('আগে "ভিডিও বা�
 
 /* ---------- inputs ---------- */
 document.querySelectorAll('.file').forEach(box=>{const k=box.dataset.k,inp=box.querySelector('input'),sp=box.querySelector('span'),label=sp.textContent;
-  const clear=()=>{if(/^v\d$/.test(k)&&S[k]){S[k].pause();S[k+'d']=0}if(k==='video'&&S.video){S.video.remove()}if(k==='meme'&&isVid(S.meme)){S.meme.remove();S.mdur=0}S[k]=null;if(k==='video')S.vdur=0;box.classList.remove('has');box.querySelectorAll('img,video').forEach(e=>e.remove());sp.textContent=label;inp.value='';refresh()};
+  const clear=()=>{if(/^v\d$/.test(k)){if(S[k])S[k].pause();S[k+'d']=0;S[k+'buf']=null}if(k==='video'&&S.video){S.video.remove()}if(k==='meme'&&isVid(S.meme)){S.meme.remove();S.mdur=0}S[k]=null;if(k==='video')S.vdur=0;box.classList.remove('has');box.querySelectorAll('img,video').forEach(e=>e.remove());sp.textContent=label;inp.value='';refresh()};
   box.querySelector('.x').onclick=e=>{e.preventDefault();e.stopPropagation();clear()};
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(f);box.querySelectorAll('img,video').forEach(e=>e.remove());
     if(/^v\d$/.test(k)){const ext=(f.name.split('.').pop()||'').toLowerCase();sp.textContent='⏳ ভয়েস লোড হচ্ছে…';
-      const done=a=>{S[k]=a;S[k+'d']=a.duration;box.classList.add('has');sp.textContent='✓ ভয়েস '+a.duration.toFixed(1)+'s';refresh()};
+      const done=a=>{S[k]=a;S[k+'d']=a.duration;box.classList.add('has');sp.textContent='✓ ভয়েস '+a.duration.toFixed(1)+'s';refresh();
+        f.arrayBuffer().then(ab=>getAC().decodeAudioData(ab)).then(buf=>{S[k+'buf']=buf;S[k+'d']=buf.duration;sp.textContent='✓ ভয়েস '+buf.duration.toFixed(1)+'s';refresh()}).catch(()=>{})};
       const tryEl=(el,src)=>new Promise((ok,no)=>{el.preload='auto';el.muted=false;let t=setTimeout(()=>no('timeout'),15000);
         el.onloadedmetadata=()=>{if(isFinite(el.duration)&&el.duration>0){clearTimeout(t);ok(el)}else{el.ontimeupdate=()=>{el.ontimeupdate=null;el.currentTime=0;clearTimeout(t);isFinite(el.duration)?ok(el):no('nodur')};el.currentTime=1e7}};
         el.onerror=()=>{clearTimeout(t);no('err')};el.src=src;el.load()});
