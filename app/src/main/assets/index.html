@@ -459,10 +459,20 @@ document.querySelectorAll('.file').forEach(box=>{const k=box.dataset.k,inp=box.q
   const clear=()=>{if(/^v\d$/.test(k)&&S[k]){S[k].pause();S[k+'d']=0}if(k==='video'&&S.video){S.video.remove()}if(k==='meme'&&isVid(S.meme)){S.meme.remove();S.mdur=0}S[k]=null;if(k==='video')S.vdur=0;box.classList.remove('has');box.querySelectorAll('img,video').forEach(e=>e.remove());sp.textContent=label;inp.value='';refresh()};
   box.querySelector('.x').onclick=e=>{e.preventDefault();e.stopPropagation();clear()};
   inp.onchange=()=>{const f=inp.files[0];if(!f)return;const url=URL.createObjectURL(f);box.querySelectorAll('img,video').forEach(e=>e.remove());
-    if(/^v\d$/.test(k)){const a=new Audio();a.preload='auto';a.src=url;
-      const done=()=>{S[k]=a;S[k+'d']=a.duration;box.classList.add('has');sp.textContent='✓ ভয়েস '+a.duration.toFixed(1)+'s';refresh()};
-      a.onloadedmetadata=()=>{if(isFinite(a.duration)&&a.duration>0)done();else{a.ontimeupdate=()=>{a.ontimeupdate=null;a.currentTime=0;if(isFinite(a.duration))done()};a.currentTime=1e7}};
-      a.onerror=()=>{sp.textContent='অডিওটা খোলা যায়নি'}}
+    if(/^v\d$/.test(k)){const ext=(f.name.split('.').pop()||'').toLowerCase();sp.textContent='⏳ ভয়েস লোড হচ্ছে…';
+      const done=a=>{S[k]=a;S[k+'d']=a.duration;box.classList.add('has');sp.textContent='✓ ভয়েস '+a.duration.toFixed(1)+'s';refresh()};
+      const tryEl=(el,src)=>new Promise((ok,no)=>{el.preload='auto';el.muted=false;let t=setTimeout(()=>no('timeout'),15000);
+        el.onloadedmetadata=()=>{if(isFinite(el.duration)&&el.duration>0){clearTimeout(t);ok(el)}else{el.ontimeupdate=()=>{el.ontimeupdate=null;el.currentTime=0;clearTimeout(t);isFinite(el.duration)?ok(el):no('nodur')};el.currentTime=1e7}};
+        el.onerror=()=>{clearTimeout(t);no('err')};el.src=src;el.load()});
+      const toWav=async()=>{const ac=new (window.AudioContext||window.webkitAudioContext)();const buf=await ac.decodeAudioData(await f.arrayBuffer());ac.close&&ac.close();
+        const ch=Math.min(2,buf.numberOfChannels),sr=buf.sampleRate,n=buf.length,dv=new DataView(new ArrayBuffer(44+n*ch*2));const ws=(o,t)=>{for(let i=0;i<t.length;i++)dv.setUint8(o+i,t.charCodeAt(i))};
+        ws(0,'RIFF');dv.setUint32(4,36+n*ch*2,true);ws(8,'WAVEfmt ');dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,ch,true);dv.setUint32(24,sr,true);dv.setUint32(28,sr*ch*2,true);dv.setUint16(32,ch*2,true);dv.setUint16(34,16,true);ws(36,'data');dv.setUint32(40,n*ch*2,true);
+        const cs=[...Array(ch)].map((_,i)=>buf.getChannelData(i));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const v=Math.max(-1,Math.min(1,cs[c][i]));dv.setInt16(o,v<0?v*32768:v*32767,true);o+=2}
+        return URL.createObjectURL(new Blob([dv],{type:'audio/wav'}))};
+      (async()=>{try{done(await tryEl(new Audio(),url));return}catch(e){}
+        try{const v=document.createElement('video');v.playsInline=true;v.setAttribute('playsinline','');v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';document.body.appendChild(v);done(await tryEl(v,url));return}catch(e){}
+        try{done(await tryEl(new Audio(),await toWav()));return}catch(e){}
+        sp.textContent=`এই ফাইলটা (.${ext||'?'}) চালানো যাচ্ছে না। MP3, M4A বা WAV ফাইল দাও।`})()}
     else if(k==='meme'&&f.type.startsWith('video')){if(isVid(S.meme))S.meme.remove();const v=document.createElement('video');v.playsInline=true;v.muted=true;v.preload='auto';v.setAttribute('playsinline','');v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';v.src=url;document.body.appendChild(v);
       v.onloadedmetadata=()=>{S.meme=v;S.mdur=v.duration||0;box.classList.add('has');sp.textContent='✓ মিম '+S.mdur.toFixed(1)+'s';const pv=document.createElement('video');pv.src=url;pv.muted=true;pv.playsInline=true;box.prepend(pv);refresh()};v.onerror=()=>{sp.textContent='ভিডিওটা খোলা যায়নি'}}
     else if(k==='video'){if(S.video)S.video.remove();const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.setAttribute('playsinline','');v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none';v.src=url;document.body.appendChild(v);
