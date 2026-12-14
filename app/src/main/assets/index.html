@@ -344,7 +344,7 @@ function sSocial(p,t,seg){const th=THEMES[theme];drawBg(t);const e=p*seg.dur;con
   const pa=eOut(clamp((e-.6)/.5));if(pa>0){const top=iy+R0+44,ph=Math.min(640,H-60-top),pw=Math.round(ph*.487),px=(W-pw)/2,py=top+(1-pa)*700,k=pw/370;
     ctx.save();ctx.globalAlpha=clamp(pa*1.5);ctx.shadowColor=th.acc;ctx.shadowBlur=36;ctx.fillStyle='#0b0c10';rr(ctx,px,py,pw,ph,50*k);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#3a3f4b';ctx.lineWidth=4;rr(ctx,px,py,pw,ph,50*k);ctx.stroke();
     const b=12*k,sx=px+b,sy=py+b,sw=pw-2*b,sh=ph-2*b;const L=resList();const n=Math.max(1,L.length);const kk=Math.min(n-1,Math.floor(clamp((e-.6)/Math.max(.1,seg.dur-.6))*n));
-    fitBlur(L[kk]||null,sx,sy,sw,sh,40*k,1,'ওয়ালপেপার');
+    cover(L[kk]||null,sx,sy,sw,sh,40*k,1.02,'ওয়ালপেপার');
     ctx.save();rr(ctx,sx,sy,sw,sh,40*k);ctx.clip();const g=ctx.createLinearGradient(0,sy,0,sy+230*k);g.addColorStop(0,'rgba(0,0,0,.28)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(sx,sy,sw,230*k);ctx.restore();
     ctx.fillStyle='#000';rr(ctx,W/2-42*k,sy+12*k,84*k,26*k,13*k);ctx.fill();
     const d=new Date();const glass=(txt,size,yy,wt)=>{ctx.font=`${wt} ${size}px Poppins`;ctx.textAlign='center';ctx.textBaseline='alphabetic';
