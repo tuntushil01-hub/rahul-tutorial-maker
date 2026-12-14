@@ -89,10 +89,18 @@ textarea{min-height:120px;resize:vertical}
 .hint{font-size:13px;color:var(--mute);grid-column:1/-1;margin:0}
 .chk{display:flex;gap:8px;align-items:center;color:var(--ink)}
 .chk input{width:22px;height:22px;accent-color:var(--acc)}
+legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sw{display:inline-flex!important;align-items:center;gap:6px;cursor:pointer;color:var(--ink)!important;font:600 14px "Hind Siliguri",sans-serif}
+.sw input{position:absolute;opacity:0;width:1px;height:1px}
+.sw i{width:48px;height:28px;border-radius:14px;background:#3a4560;position:relative;transition:.2s;flex:none}
+.sw i::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:#22c55e}.sw input:checked+i::after{left:23px}
+.sw input:focus-visible+i{outline:3px solid var(--acc);outline-offset:2px}
+fieldset.off{opacity:.55}fieldset.off>*:not(legend){display:none}
 </style>
 <section class="form">
   <fieldset>
-    <legend><span>১.</span> ৩টা ফাইনাল আউটপুট (ভিডিওর শুরুতে)</legend>
+    <legend><span>১.</span> ৩টা ফাইনাল আউটপুট (ভিডিওর শুরুতে)<label class="sw" title="চালু/বন্ধ"><input type="checkbox" id="on_results" checked data-sec><i></i><b>চালু</b></label></legend>
     <label>আউটপুট ১ *
       <div class="file" data-k="r1"><input type="file" accept="image/*"><span>+ আউটপুট ১</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
     <label>আউটপুট ২
@@ -110,7 +118,7 @@ textarea{min-height:120px;resize:vertical}
   </fieldset>
 
   <fieldset>
-    <legend><span>২.</span> ওয়াও রিঅ্যাকশন মিম</legend>
+    <legend><span>২.</span> ওয়াও রিঅ্যাকশন মিম<label class="sw" title="চালু/বন্ধ"><input type="checkbox" id="on_meme" checked data-sec><i></i><b>চালু</b></label></legend>
     <label class="full">রিঅ্যাকশন ক্লিপ বা ছবি
       <div class="file" data-k="meme"><input type="file" accept="video/*,image/*"><span>+ মিম ভিডিও / ছবি</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
     <label>উপরের লেখা<input type="text" id="memeText" value="WOW 😱"></label>
@@ -120,7 +128,7 @@ textarea{min-height:120px;resize:vertical}
   </fieldset>
 
   <fieldset>
-    <legend><span>৩.</span> সোশ্যাল মিডিয়া ও ওয়ালপেপার</legend>
+    <legend><span>৩.</span> সোশ্যাল মিডিয়া ও ওয়ালপেপার<label class="sw" title="চালু/বন্ধ"><input type="checkbox" id="on_social" checked data-sec><i></i><b>চালু</b></label></legend>
     <label class="full">উপরের লেখা (খালি রাখলে দেখাবে না)<input type="text" id="socialText" value="প্রোফাইল ছবি বা ওয়ালপেপারে দিন ✨"></label>
     <label>লোগো ১<div class="file" data-k="logo1"><input type="file" accept="image/*"><span>+ লোগো</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
     <label>লোগো ২<div class="file" data-k="logo2"><input type="file" accept="image/*"><span>+ লোগো</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
@@ -133,7 +141,7 @@ textarea{min-height:120px;resize:vertical}
   </fieldset>
 
   <fieldset>
-    <legend><span>৪.</span> ঘোষণা: "চলুন দেখে নিই"</legend>
+    <legend><span>৪.</span> ঘোষণা: "চলুন দেখে নিই"<label class="sw" title="চালু/বন্ধ"><input type="checkbox" id="on_announce" checked data-sec><i></i><b>চালু</b></label></legend>
     <label class="full">লেখা<input type="text" id="announceText" value="চলুন ১ ক্লিকে এই ছবিগুলো কিভাবে বানাবো দেখে নিই"></label>
     <label>সময় (সেকেন্ড, ০ = বাদ)<input type="number" id="announceDur" min="0" max="10" step="0.5" value="2.5"></label>
     <label>🎤 এই অংশের ভয়েস ("চলুন দেখে নিই")
@@ -142,7 +150,7 @@ textarea{min-height:120px;resize:vertical}
   </fieldset>
 
   <fieldset>
-    <legend><span>৫.</span> স্ক্রিন রেকর্ডিং</legend>
+    <legend><span>৫.</span> স্ক্রিন রেকর্ডিং<label class="sw" title="চালু/বন্ধ"><input type="checkbox" id="on_tut" checked data-sec><i></i><b>চালু</b></label></legend>
     <label class="full">ChatGPT-তে বানানোর রেকর্ডিং
       <div class="file" data-k="video"><input type="file" accept="video/*"><span>+ স্ক্রিন রেকর্ডিং ভিডিও</span><button class="x" type="button" aria-label="মুছো">✕</button></div></label>
     <label>স্পিড
@@ -171,7 +179,7 @@ Final output 🔥</textarea></label>
   </fieldset>
 
   <fieldset>
-    <legend><span>৬.</span> শেষ অংশ: টেলিগ্রাম, বায়োতে লিংক</legend>
+    <legend><span>৬.</span> শেষ অংশ: টেলিগ্রাম, বায়োতে লিংক<label class="sw" title="চালু/বন্ধ"><input type="checkbox" id="on_outro" checked data-sec><i></i><b>চালু</b></label></legend>
     <label>ইউজারনেম<input type="text" id="username" value="@rahul_aieditor"></label>
     <label>টেলিগ্রাম চ্যানেল<input type="text" id="channel" value="Tech With Rahul"></label>
     <label>লিংক লেখা<input type="text" id="link" value="লিংক বায়োতে দেওয়া আছে 🔗"></label>
@@ -218,7 +226,7 @@ const THEMES={
   dark:{c1:'#384055',c2:'#06070b',acc:'#00e5ff',card:'rgba(22,24,34,0.95)'}
 };
 let theme='blue';
-const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','outroMax','tutSteps','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
+const FIELDS=['title','subtitle','promptTitle','badge','promptText','username','channel','link','cta','followText','speed','trimStart','trimEnd','perDur','collage','on_results','on_meme','on_social','on_announce','on_tut','on_outro','outroMax','tutSteps','resLine','socialText','socialDur','announceText','announceDur','tutSound','resultBadge','resultStyle','memeText','memeDur','memeSound','collageText','nextText','inputsDur','revealDur','outroDur','quality','showWm'];
 const KEY='rahul-tut-maker-v4';
 const val=id=>{const e=$(id);return e.type==='checkbox'?e.checked:e.value};
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
@@ -256,9 +264,9 @@ function badge(text,y,p){const th=THEMES[theme];const sc=eBack(p);if(sc<=0)retur
 const NAMES={social:'সোশ্যাল/ওয়ালপেপার',announce:'ঘোষণা',meme:'রিঅ্যাকশন',results:'৩টা আউটপুট',inputs:'প্রম্পট কার্ড',tut:'টিউটোরিয়াল',reveal:'রেজাল্ট',outro:'আউট্রো'};
 function trim(){const a=clamp(num('trimStart',0),0,Math.max(0,S.vdur-.5));let b=num('trimEnd',S.vdur);if(!b||b>S.vdur)b=S.vdur;if(b<=a+.3)b=Math.min(S.vdur,a+.5);return[a,b]}
 function timeline(){const segs=[];let t=0;const add=(id,d)=>{if(d>0){segs.push({id,start:t,dur:d});t+=d}};
-  add('results',resDur());add('meme',memeLen());add('social',socialLen());add('announce',annLen());add('inputs',num('inputsDur',0));
-  if(S.video&&S.vdur){const[a,b]=trim();add('tut',(b-a)/(+val('speed')||1))}
-  add('reveal',num('revealDur',0));add('outro',outroLen());
+  const on=id=>val('on_'+id)!==false;add('results',on('results')?resDur():0);add('meme',on('meme')?memeLen():0);add('social',on('social')?socialLen():0);add('announce',on('announce')?annLen():0);add('inputs',num('inputsDur',0));
+  if(on('tut')&&S.video&&S.vdur){const[a,b]=trim();add('tut',(b-a)/(+val('speed')||1))}
+  add('reveal',num('revealDur',0));add('outro',on('outro')?outroLen():0);
   if(!segs.length)add('results',2);return{segs,total:t}}
 
 /* ---------- scenes ---------- */
@@ -374,17 +382,17 @@ function sInputs(p,t,seg){const th=THEMES[theme];drawBg(t);
   watermark()}
 
 function frameRect(m){const[fw,fh]=fitBox(m,560,1060);return[(W-fw)/2,150+(1080-fh)/2,fw,fh]}
-function sTut(p,t,seg){drawBg(t);badge(val('badge'),78,clamp(p*seg.dur/.45));const v=S.video;const steps=String(val('tutSteps')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);let x,y,w,h;const RY0=H-80-(steps.length-1)*70;if(steps.length){const mh=RY0-60-136;[w,h]=fitBox(v,650,mh);x=(W-w)/2;y=136+(mh-h)/2}else{[w,h]=fitBox(v,650,1100);x=(W-w)/2;y=136+(1100-h)/2}
+function sTut(p,t,seg){drawBg(t);badge(val('badge'),62,clamp(p*seg.dur/.45));const v=S.video;const steps=String(val('tutSteps')||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);let x,y,w,h;const RY0=H-52-(steps.length-1)*62;if(steps.length){const mh=RY0-44-108;[w,h]=fitBox(v,680,mh);x=(W-w)/2;y=108+(mh-h)/2}else{[w,h]=fitBox(v,680,1140);x=(W-w)/2;y=108+(1140-h)/2}
   const a=eOut(p*seg.dur/.4);ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,y+h/2);const s=.9+.1*a;ctx.scale(s,s);ctx.translate(-W/2,-(y+h/2));
   ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=44;ctx.fillStyle='#fff';rr(ctx,x-7,y-7,w+14,h+14,24);ctx.fill();ctx.shadowBlur=0;
   ctx.save();rr(ctx,x,y,w,h,18);ctx.clip();ctx.fillStyle='#000';ctx.fillRect(x,y,w,h);if(v.readyState>=2)ctx.drawImage(v,x,y,w,h);ctx.restore();ctx.restore();
   if(steps.length){const th=THEMES[theme];const n=steps.length,cur=Math.min(n-1,Math.floor(p*n));let ry=RY0;
     for(let i=0;i<=cur;i++){const lt=p*seg.dur-i*seg.dur/n;const a=eBack(clamp(lt/.35));const done=i<cur;ctx.save();ctx.globalAlpha=done?.6:1;ctx.translate(W/2,ry);ctx.scale(i===cur?a:1,i===cur?a:1);
-      let fs=34;ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`;while(ctx.measureText(steps[i]).width>540&&fs>22){fs-=2;ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`}let txt=steps[i];while(ctx.measureText(txt).width>540&&txt.length>4)txt=txt.slice(0,-2);if(txt!==steps[i])txt+='…';
+      let fs=32;ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`;while(ctx.measureText(steps[i]).width>540&&fs>22){fs-=2;ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`}let txt=steps[i];while(ctx.measureText(txt).width>540&&txt.length>4)txt=txt.slice(0,-2);if(txt!==steps[i])txt+='…';
       const tw=ctx.measureText(txt).width,bw=Math.min(660,tw+110),bx=-bw/2;
-      ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12;ctx.fillStyle=done?'rgba(0,0,0,.45)':'#fff';rr(ctx,bx,-30,bw,60,30);ctx.fill();ctx.shadowBlur=0;
+      ctx.shadowColor='rgba(0,0,0,.4)';ctx.shadowBlur=12;ctx.fillStyle=done?'rgba(0,0,0,.45)':'#fff';rr(ctx,bx,-27,bw,54,27);ctx.fill();ctx.shadowBlur=0;
       ctx.fillStyle=done?'#22c55e':th.acc;ctx.beginPath();ctx.arc(bx+32,0,22,0,7);ctx.fill();ctx.fillStyle='#111';ctx.font='800 24px Poppins';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(done?'✓':String(i+1),bx+32,1);
-      ctx.fillStyle=done?'#fff':'#111';ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`;ctx.textAlign='left';ctx.fillText(txt,bx+66,2);ctx.restore();ry+=70}}
+      ctx.fillStyle=done?'#fff':'#111';ctx.font=`700 ${fs}px Poppins,"Hind Siliguri"`;ctx.textAlign='left';ctx.fillText(txt,bx+66,2);ctx.restore();ry+=62}}
   }
 
 function sReveal(p,t,seg){const th=THEMES[theme];drawBg(t);const d=seg.dur;const m=resList()[0]||null;const[x,y,w,h]=frameRect(m||{naturalWidth:9,naturalHeight:14});
@@ -521,6 +529,8 @@ const th=$('themes');th.innerHTML=Object.entries(THEMES).map(([k,v])=>`<button t
 th.onclick=e=>{const b=e.target.closest('button');if(!b)return;theme=b.dataset.t;th.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));buildBg();save();refresh()};
 FIELDS.forEach(f=>{$(f).addEventListener('input',()=>{if(f==='quality')setQuality();save();if(S.video&&['speed','trimStart','trimEnd'].includes(f)){const[a,b]=trim();$('vinfo').textContent=`রেকর্ডিং ${S.vdur.toFixed(1)} সেকেন্ড, ${val('speed')}x স্পিডে টিউটোরিয়াল অংশ হবে ${((b-a)/(+val('speed'))).toFixed(1)} সেকেন্ড।`}refresh()})});
 
+function secUI(){document.querySelectorAll('[data-sec]').forEach(c=>{const fs=c.closest('fieldset');fs.classList.toggle('off',!c.checked);c.parentElement.querySelector('b').textContent=c.checked?'চালু':'বন্ধ'})}
+document.querySelectorAll('[data-sec]').forEach(c=>c.addEventListener('change',()=>{secUI();save();refresh()}));secUI();
 /* ---------- start ---------- */
 setQuality();buildBg();refresh();
 const fl=['800 40px Poppins','700 40px Poppins','italic 800 40px Poppins','600 30px Poppins','400 30px Poppins','700 40px "Hind Siliguri"','600 30px "Hind Siliguri"'];
