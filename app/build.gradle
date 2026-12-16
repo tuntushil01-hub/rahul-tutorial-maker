@@ -7,7 +7,7 @@ android {
     compileSdk 34
 
     defaultConfig {
-        applicationId "com.rahul.tutorialmaker"
+        applicationId "com.rahul.tutorialmaker.pro"
         minSdk 24
         targetSdk 34
         versionCode 2

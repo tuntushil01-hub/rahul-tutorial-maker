@@ -32,16 +32,16 @@ jobs:
         run: gradle assembleDebug --no-daemon
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Rahul-Tutorial-Maker.apk
+        run: cp app/build/outputs/apk/debug/app-debug.apk Rahul-Tutorial-Pro.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Rahul-Tutorial-Maker-APK
-          path: Rahul-Tutorial-Maker.apk
+          name: Rahul-Tutorial-Pro-APK
+          path: Rahul-Tutorial-Pro.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.${{ github.run_number }}
-          name: Rahul Tutorial Maker v1.${{ github.run_number }}
-          files: Rahul-Tutorial-Maker.apk
+          tag_name: pro-v1.${{ github.run_number }}
+          name: Rahul Tutorial Pro v1.${{ github.run_number }}
+          files: Rahul-Tutorial-Pro.apk
